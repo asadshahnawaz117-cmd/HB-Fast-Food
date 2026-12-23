@@ -1,0 +1,474 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --color-brand-gold: #FFC107;
+  --color-brand-gold-hover: #F5B000;
+  --color-brand-amber: #E89611;
+  --color-brand-dark: #0C0805;
+  --color-brand-espresso: #17100A;
+  --color-brand-surface: #22170E;
+  --color-brand-cream: #FAF5EE;
+  --color-brand-sand: #F2E9DB;
+  --color-brand-red: #D62018;
+  --color-brand-ink: #1A120A;
+  --color-brand-muted: #6B5C4D;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-family: var(--font-sans);
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  overflow-x: clip;
+  background-color: #FAF5EE;
+  color: #1A120A;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+a {
+  touch-action: manipulation;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+.gold-brush-underline {
+  background: linear-gradient(90deg, #FFC107 0%, #F59E0B 100%);
+}
+
+.hero-vignette {
+  background: linear-gradient(
+    90deg,
+    rgba(10, 7, 4, 0.96) 0%,
+    rgba(12, 8, 5, 0.88) 40%,
+    rgba(12, 8, 5, 0.42) 68%,
+    rgba(12, 8, 5, 0.18) 100%
+  );
+}
+
+@media (max-width: 767px) {
+  .hero-vignette {
+    background: linear-gradient(
+      180deg,
+      rgba(10, 7, 4, 0.9) 0%,
+      rgba(12, 8, 5, 0.78) 55%,
+      rgba(12, 8, 5, 0.92) 100%
+    );
+  }
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #140E09;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #4A3825;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #FFC107;
+}
+
+/* === Pull-String Lamp Animations === */
+@keyframes lampCordPull {
+  0% { transform: translateY(0); }
+  35% { transform: translateY(18px); }
+  70% { transform: translateY(-4px); }
+  100% { transform: translateY(0); }
+}
+
+@keyframes lampSwing {
+  0% { transform: rotate(0deg); }
+  25% { transform: rotate(2.5deg); }
+  60% { transform: rotate(-1.5deg); }
+  100% { transform: rotate(0deg); }
+}
+
+.animate-cord-pull {
+  animation: lampCordPull 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.animate-cord-swing {
+  transform-origin: top center;
+  animation: lampSwing 600ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* === Animorio-Inspired Modern Motion System === */
+
+/* 1. Smooth Page Switch Entrance */
+@keyframes pageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+.animate-page-enter {
+  animation: pageEnter 460ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* 2. Staggered Kinetic Hero Text Reveal */
+@keyframes heroRise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+    filter: blur(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+.animate-hero-rise {
+  animation: heroRise 650ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.hero-delay-1 { animation-delay: 80ms; }
+.hero-delay-2 { animation-delay: 180ms; }
+.hero-delay-3 { animation-delay: 280ms; }
+.hero-delay-4 { animation-delay: 380ms; }
+
+/* 3. Liquid Golden Text Shimmer */
+@keyframes goldShimmerText {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.text-gold-shimmer {
+  background: linear-gradient(110deg, #FFC107 15%, #FFF4B8 45%, #F59E0B 65%, #FFC107 95%);
+  background-size: 240% 240%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: goldShimmerText 4.5s ease-in-out infinite;
+}
+
+/* 4. Slow Cinematic Hero Ken Burns Zoom */
+@keyframes heroSlowZoom {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+  100% { transform: scale(1); }
+}
+
+.animate-hero-zoom {
+  animation: heroSlowZoom 18s ease-in-out infinite;
+}
+
+/* 5. Floating Golden Embers / Bokeh Particles */
+@keyframes floatEmber {
+  0% {
+    transform: translateY(0) translateX(0) scale(0.8);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.75;
+  }
+  80% {
+    opacity: 0.4;
+  }
+  100% {
+    transform: translateY(-130px) translateX(18px) scale(1.15);
+    opacity: 0;
+  }
+}
+
+.ember-dot {
+  position: absolute;
+  border-radius: 9999px;
+  background: radial-gradient(circle, #FFE57F 0%, rgba(255, 193, 7, 0) 70%);
+  pointer-events: none;
+  animation: floatEmber linear infinite;
+}
+
+/* 6. Glossy Shimmer Sweep CTA Button */
+.btn-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-shimmer::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 65%;
+  height: 100%;
+  background: linear-gradient(
+    115deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.55) 50%,
+    transparent 100%
+  );
+  transform: skewX(-20deg);
+  transition: left 600ms cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+
+.btn-shimmer:hover::after {
+  left: 145%;
+}
+
+/* 7. Smooth Infinite Marquee Ticker */
+@keyframes marqueeScroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marqueeScroll 28s linear infinite;
+}
+
+.marquee-wrapper:hover .animate-marquee {
+  animation-play-state: paused;
+}
+
+/* 8. Scroll Reveal Transition */
+.reveal-base {
+  opacity: 0;
+  transform: translateY(22px) scale(0.985);
+  transition:
+    opacity 580ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 580ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
+}
+
+.reveal-base.reveal-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+/* 9. Subtle Heart Pop & Toast Slide */
+@keyframes heartPop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.38); }
+  100% { transform: scale(1.1); }
+}
+
+.animate-heart-pop {
+  animation: heartPop 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes toastSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-toast {
+  animation: toastSlideUp 300ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* 10. Subtle Floating Bob (Phone Mockup / Badge) */
+@keyframes softFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-9px); }
+}
+
+.animate-soft-float {
+  animation: softFloat 4.2s ease-in-out infinite;
+}
+
+/* 11. Holographic Search Greeting & 3D Orbital Globe */
+@keyframes holoSpinSlow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes holoSpinReverse {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
+}
+
+@keyframes holoOrbitTilt {
+  0% { transform: rotateX(70deg) rotateZ(0deg); }
+  100% { transform: rotateX(70deg) rotateZ(360deg); }
+}
+
+@keyframes holoLogoFloat {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-7px) scale(1.03); }
+}
+
+@keyframes holoWaveBar {
+  0%, 100% { transform: scaleY(0.35); opacity: 0.65; }
+  50% { transform: scaleY(1); opacity: 1; }
+}
+
+@keyframes holoCardIn {
+  from {
+    opacity: 0;
+    transform: scale(0.92) translateY(12px);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+    filter: blur(0);
+  }
+}
+
+.animate-holo-in {
+  animation: holoCardIn 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-holo-float {
+  animation: holoLogoFloat 2.8s ease-in-out infinite;
+}
+
+.animate-holo-spin {
+  animation: holoSpinSlow 10s linear infinite;
+}
+
+.animate-holo-spin-rev {
+  animation: holoSpinReverse 14s linear infinite;
+}
+
+.animate-holo-orbit {
+  animation: holoOrbitTilt 6s linear infinite;
+}
+
+.holo-wave-bar {
+  transform-origin: center;
+  animation: holoWaveBar 950ms ease-in-out infinite;
+}
+
+/* === 12. Sun / Moon Light & Dark Theme Switch === */
+html[data-theme="dark"] body,
+html[data-theme="dark"] .bg-\[\#FAF5EE\] {
+  background-color: #0E0A06;
+  color: #FAF5EE;
+}
+
+html[data-theme="dark"] .bg-white:not(input):not(textarea):not(select) {
+  background-color: #1A130C;
+  color: #FAF5EE;
+}
+
+html[data-theme="dark"] .bg-\[\#F2E9DB\],
+html[data-theme="dark"] .bg-\[\#EFE8DC\],
+html[data-theme="dark"] .bg-\[\#EDE3D4\] {
+  background-color: #241A10;
+  color: #F5EDE2;
+}
+
+html[data-theme="dark"] .border-\[\#E7DAC6\],
+html[data-theme="dark"] .border-\[\#DFD2BD\],
+html[data-theme="dark"] .border-\[\#D8CBB6\] {
+  border-color: rgba(255, 193, 7, 0.24);
+}
+
+html[data-theme="dark"] .divide-\[\#EAE0D0\] > :not([hidden]) ~ :not([hidden]),
+html[data-theme="dark"] .divide-\[\#EDE4D5\] > :not([hidden]) ~ :not([hidden]),
+html[data-theme="dark"] .divide-\[\#F0E8DC\] > :not([hidden]) ~ :not([hidden]) {
+  border-color: rgba(255, 193, 7, 0.16);
+}
+
+html[data-theme="dark"] .text-\[\#1A120A\] {
+  color: #FAF5EE;
+}
+
+html[data-theme="dark"] .text-\[\#3D3125\],
+html[data-theme="dark"] .text-\[\#4A3B2D\] {
+  color: #E8D9C5;
+}
+
+html[data-theme="dark"] .text-\[\#6B5C4D\],
+html[data-theme="dark"] .text-\[\#8A7B6D\] {
+  color: #BFAEA0;
+}
+
+/* Keep solid golden/yellow CTA buttons and badges crisp with dark ink in dark mode */
+html[data-theme="dark"] .bg-\[\#FFC107\].text-\[\#1A120A\],
+html[data-theme="dark"] .bg-\[\#FFC107\] .text-\[\#1A120A\],
+html[data-theme="dark"] .gold-brush-underline.text-\[\#1A120A\],
+html[data-theme="dark"] .gold-brush-underline {
+  color: #1A120A;
+}
+
+/* Keep bright white search bar & hologram search pill crisp in dark mode */
+html[data-theme="dark"] header form.bg-white,
+html[data-theme="dark"] header form.bg-white input {
+  background-color: #FFFFFF;
+  color: #1A120A;
+}
+
+html[data-theme="dark"] header form.bg-white button {
+  color: #4A3B2D;
+}
+
+html[data-theme="dark"] input.bg-white,
+html[data-theme="dark"] textarea.bg-white,
+html[data-theme="dark"] select.bg-white {
+  background-color: #120C07;
+  color: #FAF5EE;
+  border-color: rgba(255, 193, 7, 0.3);
+}
+
+html[data-theme="dark"] input.bg-\[\#FAF5EE\],
+html[data-theme="dark"] textarea.bg-\[\#FAF5EE\] {
+  background-color: #120C07;
+  color: #FAF5EE;
+  border-color: rgba(255, 193, 7, 0.28);
+}
+
+html[data-theme="dark"] .hover\:bg-\[\#FAF5EE\]:hover {
+  background-color: #261C12;
+}
+
+@keyframes themeIconPop {
+  0% { transform: rotate(-45deg) scale(0.7); opacity: 0.4; }
+  100% { transform: rotate(0deg) scale(1); opacity: 1; }
+}
+
+.animate-theme-pop {
+  animation: themeIconPop 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .reveal-base {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

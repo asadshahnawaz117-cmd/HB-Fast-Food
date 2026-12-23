@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="96" fill="#0C0805" />
+  <defs>
+    <linearGradient id="hbGold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFE680" />
+      <stop offset="50%" stop-color="#FFC107" />
+      <stop offset="100%" stop-color="#E89611" />
+    </linearGradient>
+  </defs>
+  <path d="M138 220 L166 136 L220 182 L256 112 L292 182 L346 136 L374 220 Z" fill="url(#hbGold)" />
+  <rect x="148" y="230" width="216" height="14" rx="7" fill="url(#hbGold)" />
+  <text x="256" y="388" text-anchor="middle" font-family="Georgia, serif" font-weight="900" font-size="146" letter-spacing="4" fill="url(#hbGold)">HB</text>
+</svg>

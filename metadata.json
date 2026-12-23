@@ -1,0 +1,6 @@
+{
+  "name": "HB Fast Food & Ice Bar",
+  "description": "HB Fast Food & Ice Bar — Fresh burgers, creamy chicken shawarma, live charcoal BBQ tikka, crispy zinger, cream chaat, fruit chaat, and ice cream milkshakes in Faisalabad.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
