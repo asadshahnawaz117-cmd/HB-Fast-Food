@@ -9,6 +9,8 @@ import { ScrollReveal } from '../components/ScrollReveal';
 import { FoodMarquee } from '../components/FoodMarquee';
 import { Ambient3DBackdrop } from '../components/Ambient3DBackdrop';
 import { Hero3DStage } from '../components/Hero3DStage';
+import { MagneticButton } from '../components/MagneticButton';
+import { AnimatedCounter } from '../components/AnimatedCounter';
 import { speakSignInInstructions } from '../utils/voiceSearch';
 
 interface HomePageProps {
@@ -105,22 +107,21 @@ export function HomePage({
               </div>
 
               <div className="animate-hero-rise hero-delay-4 mt-7 flex flex-wrap items-center gap-3">
-                <button
-                  type="button"
+                <MagneticButton
                   onClick={() => onNavigate('order')}
-                  className="btn-shimmer inline-flex items-center gap-2 rounded-full bg-[#FFC107] px-6 py-3 text-sm font-extrabold text-[#1A120A] hover:bg-[#F5B000] active:scale-95 transition-all shadow-lg whitespace-nowrap cursor-pointer"
+                  className="btn-shimmer inline-flex items-center gap-2 rounded-full bg-[#FFC107] px-6 py-3 text-sm font-extrabold text-[#1A120A] hover:bg-[#F5B000] active:scale-95 transition-colors shadow-[0_10px_28px_rgba(255,193,7,0.35)] whitespace-nowrap cursor-pointer"
                 >
                   Order Online
                   <ArrowRight className="h-4 w-4" />
-                </button>
-                <button
-                  type="button"
+                </MagneticButton>
+                <MagneticButton
                   onClick={() => onNavigate('menu')}
-                  className="inline-flex items-center gap-2 rounded-full border border-[#FAF5EE]/40 bg-black/45 px-6 py-3 text-sm font-bold text-[#FAF5EE] hover:border-[#FFC107] hover:text-[#FFC107] hover:-translate-y-0.5 backdrop-blur-sm transition-all whitespace-nowrap cursor-pointer"
+                  strength={0.22}
+                  className="inline-flex items-center gap-2 rounded-full border border-[#FAF5EE]/40 bg-black/45 px-6 py-3 text-sm font-bold text-[#FAF5EE] hover:border-[#FFC107] hover:text-[#FFC107] backdrop-blur-sm transition-colors whitespace-nowrap cursor-pointer"
                 >
                   <UtensilsCrossed className="h-4 w-4" />
                   View Menu
-                </button>
+                </MagneticButton>
               </div>
             </div>
 
@@ -133,7 +134,7 @@ export function HomePage({
       </section>
 
       {/* Overlapping Trust / Service Strip */}
-      <ScrollReveal className="relative z-20 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 -mt-10">
+      <ScrollReveal variant="tilt-in" className="relative z-20 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 -mt-10">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#EAE0D0] rounded-2xl bg-white shadow-xl border border-[#E7DAC6] overflow-hidden">
           {FEATURES.map((feat) => {
             const Icon = feat.icon;
@@ -157,14 +158,14 @@ export function HomePage({
         </div>
       </ScrollReveal>
 
-      {/* Infinite Smooth Specialty Marquee */}
+      {/* Dual-Direction Kinetic Specialty Marquee */}
       <div className="mt-10">
-        <FoodMarquee />
+        <FoodMarquee dualRow />
       </div>
 
       {/* Signature Most Loved Items */}
       <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-14 sm:py-16">
-        <ScrollReveal className="text-center">
+        <ScrollReveal variant="blur-in" className="text-center">
           <div className="flex items-center justify-center gap-3 mb-1">
             <span className="h-px w-10 bg-[#D62018]/60" />
             <span className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#D62018]">
@@ -201,7 +202,12 @@ export function HomePage({
 
         <div className="mt-9 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-5 items-stretch">
           {visibleItems.map((item, idx) => (
-            <ScrollReveal key={`${selectedCategory}-${item.id}`} delayMs={idx * 70} className="h-full">
+            <ScrollReveal
+              key={`${selectedCategory}-${item.id}`}
+              variant="scale-pop"
+              delayMs={idx * 65}
+              className="h-full"
+            >
               <ProductCard
                 item={item}
                 compact
@@ -214,21 +220,20 @@ export function HomePage({
           ))}
         </div>
 
-        <ScrollReveal className="mt-10 text-center">
-          <button
-            type="button"
+        <ScrollReveal variant="rise" className="mt-10 text-center">
+          <MagneticButton
             onClick={() => onNavigate('menu', selectedCategory)}
-            className="btn-shimmer inline-flex items-center gap-2 rounded-full bg-[#1A120A] px-7 py-3 text-sm font-bold text-[#FFC107] hover:bg-[#2F2114] hover:-translate-y-0.5 transition-all cursor-pointer"
+            className="btn-shimmer inline-flex items-center gap-2 rounded-full bg-[#1A120A] px-7 py-3 text-sm font-bold text-[#FFC107] hover:bg-[#2F2114] transition-colors shadow-lg cursor-pointer"
           >
             Explore Full Menu
             <ArrowRight className="h-4 w-4" />
-          </button>
+          </MagneticButton>
         </ScrollReveal>
       </section>
 
       {/* Real Shop Highlights Gallery strip */}
       <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pb-14">
-        <ScrollReveal className="flex flex-wrap items-end justify-between gap-4 mb-6">
+        <ScrollReveal variant="slide-left" className="flex flex-wrap items-end justify-between gap-4 mb-6">
           <div>
             <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#C27803]">
               Real Photos · Faisalabad
@@ -249,7 +254,7 @@ export function HomePage({
 
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3.5">
           {SHOP_GALLERY.map((photo, idx) => (
-            <ScrollReveal key={photo.label} delayMs={idx * 65}>
+            <ScrollReveal key={photo.label} variant="tilt-in" delayMs={idx * 60}>
               <div className="group relative aspect-square overflow-hidden rounded-2xl bg-[#1A120A] shadow-sm border border-[#E7DAC6] hover:border-[#FFC107] hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
                 <SafeImage
                   src={photo.src}
@@ -267,7 +272,7 @@ export function HomePage({
 
       {/* All Pages Quick Directory so every page shows on Home */}
       <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pb-14">
-        <ScrollReveal className="mb-6 text-center">
+        <ScrollReveal variant="blur-in" className="mb-6 text-center">
           <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#C27803]">
             Complete Website
           </p>
@@ -322,10 +327,15 @@ export function HomePage({
         </div>
       </section>
 
-      {/* Secondary Promo Strip */}
-      <ScrollReveal className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pb-16">
-        <div className="group relative overflow-hidden rounded-3xl bg-[#0E0906] border border-[#FFC107]/30 shadow-xl">
-          <div className="grid grid-cols-1 lg:grid-cols-2 items-center">
+      {/* Secondary Promo Strip with Animated Aurora Sweep */}
+      <ScrollReveal variant="scale-pop" className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pb-16">
+        <div className="group relative overflow-hidden rounded-3xl bg-[#0E0906] border border-[#FFC107]/35 shadow-2xl">
+          {/* Smooth ambient golden aurora glow sweep */}
+          <div
+            aria-hidden="true"
+            className="animate-aurora-sweep pointer-events-none absolute -inset-y-20 left-1/4 w-96 rounded-full bg-gradient-to-r from-[#D62018]/25 via-[#FFC107]/25 to-transparent blur-3xl"
+          />
+          <div className="relative z-10 grid grid-cols-1 lg:grid-cols-2 items-center">
             <div className="p-8 sm:p-10 lg:p-12">
               <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#FFC107]">
                 Special Combo Deal
@@ -339,16 +349,20 @@ export function HomePage({
               <div className="mt-6 flex flex-wrap items-center gap-4">
                 <div>
                   <span className="text-xs text-[#C7B7A5] block">Only</span>
-                  <span className="text-3xl font-extrabold text-[#FFC107] tabular-nums">$9.99</span>
+                  <AnimatedCounter
+                    value={9.99}
+                    decimals={2}
+                    prefix="$"
+                    className="text-3xl font-extrabold text-[#FFC107]"
+                  />
                 </div>
-                <button
-                  type="button"
+                <MagneticButton
                   onClick={() => onNavigate('combos')}
-                  className="btn-shimmer inline-flex items-center gap-2 rounded-full bg-[#FFC107] px-6 py-3 text-sm font-extrabold text-[#1A120A] hover:bg-[#F5B000] transition-colors cursor-pointer"
+                  className="btn-shimmer inline-flex items-center gap-2 rounded-full bg-[#FFC107] px-6 py-3 text-sm font-extrabold text-[#1A120A] hover:bg-[#F5B000] transition-colors shadow-[0_8px_24px_rgba(255,193,7,0.3)] cursor-pointer"
                 >
                   See All Combos
                   <ArrowRight className="h-4 w-4" />
-                </button>
+                </MagneticButton>
               </div>
             </div>
 

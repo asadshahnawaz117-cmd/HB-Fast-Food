@@ -27,6 +27,8 @@ import { ContactPage } from './pages/ContactPage';
 import { OrderOnlinePage } from './pages/OrderOnlinePage';
 import { AuthPage } from './pages/AuthPage';
 import { CustomerPage } from './pages/CustomerPage';
+import { BackendPasswordGate } from './components/BackendPasswordGate';
+import { CursorSpotlight } from './components/CursorSpotlight';
 import {
   clearAllCloudSignIns,
   clearAllCloudVisits,
@@ -90,11 +92,24 @@ function formatNow(): string {
   });
 }
 
-function readRouteFromHash(): PageRoute {
-  const raw = window.location.hash.replace(/^#\/?/, '').split('?')[0].toLowerCase();
-  if (VALID_ROUTES.includes(raw as PageRoute)) {
-    return raw as PageRoute;
+function normalizeRouteToken(raw: string): PageRoute | null {
+  const cleaned = raw.trim().replace(/^\/+|\/+$/g, '').split('?')[0].toLowerCase();
+  if (cleaned === 'backand' || cleaned === 'backend' || cleaned === 'customer') {
+    return 'customer';
   }
+  if (VALID_ROUTES.includes(cleaned as PageRoute)) {
+    return cleaned as PageRoute;
+  }
+  return null;
+}
+
+function readRouteFromLocation(): PageRoute {
+  if (typeof window === 'undefined') return 'home';
+  const fromPath = normalizeRouteToken(window.location.pathname);
+  if (fromPath) return fromPath;
+  const rawHash = window.location.hash.replace(/^#\/?/, '');
+  const fromHash = normalizeRouteToken(rawHash);
+  if (fromHash) return fromHash;
   return 'home';
 }
 
@@ -109,7 +124,8 @@ function loadStorage<T>(key: string, fallback: T): T {
 
 export default function App() {
   const { cloudNeedsSql: storeNeedsSql, refreshStore } = useStore();
-  const [currentPage, setCurrentPage] = useState<PageRoute>(() => readRouteFromHash());
+  const [currentPage, setCurrentPage] = useState<PageRoute>(() => readRouteFromLocation());
+  const [backendToken, setBackendToken] = useState<string | null>(null);
   const [menuCategory, setMenuCategory] = useState<MenuCategory>('All Items');
   const [searchQuery, setSearchQuery] = useState('');
   const [isCartOpen, setIsCartOpen] = useState(false);
@@ -146,13 +162,35 @@ export default function App() {
     loadStorage<'light' | 'dark'>('hbfoods_theme', 'light')
   );
 
+  const revokeBackendToken = (token: string | null) => {
+    if (!token) return;
+    void fetch('/api/backend/logout', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+      cache: 'no-store',
+    }).catch(() => {});
+  };
+
   useEffect(() => {
-    const onHashChange = () => {
-      setCurrentPage(readRouteFromHash());
+    const onLocationChange = () => {
+      const next = readRouteFromLocation();
+      setCurrentPage((prev) => {
+        if (prev === 'customer' && next !== 'customer') {
+          setBackendToken((tok) => {
+            revokeBackendToken(tok);
+            return null;
+          });
+        }
+        return next;
+      });
       window.scrollTo({ top: 0, behavior: 'auto' });
     };
-    window.addEventListener('hashchange', onHashChange);
-    return () => window.removeEventListener('hashchange', onHashChange);
+    window.addEventListener('hashchange', onLocationChange);
+    window.addEventListener('popstate', onLocationChange);
+    return () => {
+      window.removeEventListener('hashchange', onLocationChange);
+      window.removeEventListener('popstate', onLocationChange);
+    };
   }, []);
 
   useEffect(() => {
@@ -265,13 +303,35 @@ export default function App() {
     }, 2400);
   };
 
+  const lockBackendAndExit = (target?: PageRoute) => {
+    setBackendToken((tok) => {
+      revokeBackendToken(tok);
+      return null;
+    });
+    if (target) {
+      navigate(target);
+    }
+  };
+
   const navigate = (page: PageRoute, category?: MenuCategory) => {
     if (category) {
       setMenuCategory(category);
     }
-    const targetHash = page === 'home' ? '#/' : `#/${page}`;
-    if (window.location.hash !== targetHash) {
-      window.location.hash = targetHash;
+    if (page !== 'customer' && backendToken) {
+      revokeBackendToken(backendToken);
+      setBackendToken(null);
+    }
+    if (page === 'customer') {
+      if (window.location.pathname !== '/backand' || window.location.hash) {
+        window.history.pushState({}, '', '/backand');
+      }
+    } else {
+      const targetHash = page === 'home' ? '#/' : `#/${page}`;
+      if (window.location.pathname !== '/') {
+        window.history.pushState({}, '', `/${targetHash}`);
+      } else if (window.location.hash !== targetHash) {
+        window.location.hash = targetHash;
+      }
     }
     setCurrentPage(page);
     window.scrollTo({ top: 0, behavior: 'auto' });
@@ -432,9 +492,35 @@ export default function App() {
   };
 
   const cartCount = cart.reduce((sum, ci) => sum + ci.quantity, 0);
+  const isBackendLocked = currentPage === 'customer' && !backendToken;
+
+  if (isBackendLocked) {
+    return (
+      <div className="min-h-screen w-full max-w-full overflow-x-clip bg-[#0C0805] text-[#FAF5EE]">
+        <BackendPasswordGate
+          onUnlocked={(token) => {
+            setBackendToken(token);
+            showToast('Backend unlock ho gaya!');
+          }}
+          onNavigate={navigate}
+        />
+        {toast && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="animate-toast fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-full bg-[#120C07] border border-[#FFC107]/60 px-4 py-2.5 text-xs font-bold text-[#FAF5EE] shadow-2xl"
+          >
+            <CheckCircle2 className="h-4 w-4 text-[#FFC107] shrink-0" />
+            <span>{toast}</span>
+          </div>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className="flex min-h-screen w-full max-w-full flex-col overflow-x-clip bg-[#FAF5EE] text-[#1A120A]">
+      <CursorSpotlight />
       <Header
         currentPage={currentPage}
         onNavigate={navigate}
@@ -492,7 +578,11 @@ export default function App() {
         {currentPage === 'about' && <AboutPage onNavigate={navigate} />}
         {currentPage === 'blog' && <BlogPage />}
         {currentPage === 'contact' && (
-          <ContactPage messages={messages} onSendMessage={handleSendMessage} />
+          <ContactPage
+            messages={messages}
+            onSendMessage={handleSendMessage}
+            onDeleteMessage={handleDeleteMessage}
+          />
         )}
         {currentPage === 'order' && (
           <OrderOnlinePage
@@ -516,7 +606,7 @@ export default function App() {
             onNavigate={navigate}
           />
         )}
-        {currentPage === 'customer' && (
+        {currentPage === 'customer' && backendToken && (
           <CustomerPage
             customers={customers}
             visits={visits}
@@ -537,6 +627,7 @@ export default function App() {
             onClearVisits={handleClearVisits}
             onNavigate={navigate}
             onShowToast={showToast}
+            onLock={() => lockBackendAndExit()}
           />
         )}
         </div>

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowRight, CheckCircle2, ChevronUp, Clock, Mail, MapPin, Phone } from 'lucide-react';
+import { ArrowRight, CheckCircle2, ChevronUp, Clock, Mail, MapPin, Phone, Trash2 } from 'lucide-react';
 import { ASSETS, DELIVERY_HOURS } from '../data/storeData';
 import type { ContactMessage } from '../types';
 import { useStore } from '../context/StoreContext';
@@ -8,9 +8,10 @@ import { SafeImage } from '../components/SafeImage';
 interface ContactPageProps {
   messages: ContactMessage[];
   onSendMessage: (msg: Omit<ContactMessage, 'id' | 'date'>) => void;
+  onDeleteMessage: (id: string) => void;
 }
 
-export function ContactPage({ messages, onSendMessage }: ContactPageProps) {
+export function ContactPage({ messages, onSendMessage, onDeleteMessage }: ContactPageProps) {
   const { shopSettings } = useStore();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -208,12 +209,26 @@ export function ContactPage({ messages, onSendMessage }: ContactPageProps) {
                 </h3>
                 <ul className="space-y-2.5 text-xs text-[#E8D9C5]">
                   {messages.slice(0, 3).map((m) => (
-                    <li key={m.id} className="rounded-xl bg-black/30 px-3.5 py-2.5">
-                      <div className="flex items-center justify-between text-[#C7B7A5] mb-1">
-                        <span className="font-semibold text-white">{m.name}</span>
-                        <span>{m.date}</span>
+                    <li
+                      key={m.id}
+                      className="rounded-xl bg-black/30 px-3.5 py-2.5 flex items-start justify-between gap-3"
+                    >
+                      <div className="min-w-0 flex-1">
+                        <span className="block font-semibold text-white">{m.name}</span>
+                        <p className="mt-1 line-clamp-2 text-[#E8D9C5]">{m.message}</p>
                       </div>
-                      <p className="line-clamp-2">{m.message}</p>
+                      <div className="flex flex-col items-end gap-1.5 shrink-0">
+                        <span className="text-[11px] text-[#C7B7A5] whitespace-nowrap">{m.date}</span>
+                        <button
+                          type="button"
+                          onClick={() => onDeleteMessage(m.id)}
+                          aria-label={`Delete message from ${m.name}`}
+                          className="inline-flex items-center gap-1 rounded-full border border-[#EF4444]/40 bg-[#EF4444]/15 px-2 py-0.5 text-[10px] font-bold text-[#FCA5A5] hover:bg-[#EF4444] hover:text-white transition-colors cursor-pointer"
+                        >
+                          <Trash2 className="h-2.5 w-2.5" />
+                          Delete
+                        </button>
+                      </div>
                     </li>
                   ))}
                 </ul>

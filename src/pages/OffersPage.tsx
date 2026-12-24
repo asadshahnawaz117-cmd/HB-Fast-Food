@@ -4,6 +4,7 @@ import { ASSETS, OFFER_PROMOS } from '../data/storeData';
 import type { MenuItem, PageRoute } from '../types';
 import { useStore } from '../context/StoreContext';
 import { SafeImage } from '../components/SafeImage';
+import { Ambient3DBackdrop } from '../components/Ambient3DBackdrop';
 
 interface OffersPageProps {
   onAddToCart: (item: MenuItem) => void;
@@ -46,27 +47,28 @@ export function OffersPage({
             src={ASSETS.shawarmaPlatter}
             alt="Special shawarma and burger offers at HB Fast Food & Ice Bar"
             objectPosition="78% 50%"
-            className="h-full w-full object-cover opacity-85"
+            className="h-full w-full object-cover animate-hero-zoom opacity-70"
           />
           <div className="hero-vignette absolute inset-0" />
         </div>
+        <Ambient3DBackdrop />
 
         <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
           <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8">
             <div className="max-w-lg">
-              <p className="font-display italic text-2xl sm:text-3xl text-[#FAF5EE] font-semibold">
+              <p className="animate-hero-rise hero-delay-1 font-display italic text-2xl sm:text-3xl text-[#FAF5EE] font-semibold">
                 Our Special
               </p>
-              <h1 className="font-display italic text-5xl sm:text-6xl lg:text-7xl font-extrabold text-[#FFC107] leading-tight">
+              <h1 className="animate-hero-rise hero-delay-2 font-display italic text-5xl sm:text-6xl lg:text-7xl font-extrabold text-gold-shimmer leading-tight">
                 Offers
               </h1>
-              <p className="mt-2 text-base font-medium text-[#EFE3D2]">
+              <p className="animate-hero-rise hero-delay-3 mt-2 text-base font-medium text-[#EFE3D2]">
                 Don&apos;t Miss Our Amazing Burger, Shawarma &amp; BBQ Deals!
               </p>
               <button
                 type="button"
                 onClick={() => handleGrabOffer('shawarma-deal', 'HB20')}
-                className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#FFC107] px-6 py-3 text-sm font-extrabold text-[#1A120A] hover:bg-[#F5B000] active:scale-95 transition-all shadow-lg cursor-pointer"
+                className="btn-shimmer animate-hero-rise hero-delay-4 mt-6 inline-flex items-center gap-2 rounded-full bg-[#FFC107] px-6 py-3 text-sm font-extrabold text-[#1A120A] hover:bg-[#F5B000] active:scale-95 transition-all shadow-lg cursor-pointer"
               >
                 Order Now
                 <ArrowRight className="h-4 w-4" />
@@ -114,7 +116,7 @@ export function OffersPage({
             return (
               <article
                 key={offer.id}
-                className="group relative flex flex-col overflow-hidden rounded-2xl bg-gradient-to-b from-[#1E140B] to-[#110B06] border border-[#FFC107]/50 p-5 shadow-xl hover:border-[#FFC107] transition-all"
+                className="card-animated-border group relative flex flex-col overflow-hidden rounded-2xl bg-gradient-to-b from-[#1E140B] to-[#110B06] border border-[#FFC107]/45 p-5 shadow-xl hover:border-[#FFC107] hover:-translate-y-1 transition-all duration-300"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div>

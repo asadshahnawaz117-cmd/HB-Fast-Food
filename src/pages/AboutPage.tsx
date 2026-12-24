@@ -3,6 +3,8 @@ import { ArrowRight, Award, CheckCircle2, Clock, HeartHandshake, ShieldCheck } f
 import { ASSETS, SHOP_GALLERY, VALUES_LIST, WHY_CHOOSE_POINTS } from '../data/storeData';
 import type { PageRoute } from '../types';
 import { SafeImage } from '../components/SafeImage';
+import { ScrollReveal } from '../components/ScrollReveal';
+import { Ambient3DBackdrop } from '../components/Ambient3DBackdrop';
 
 interface AboutPageProps {
   onNavigate: (page: PageRoute) => void;
@@ -29,24 +31,25 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
     <div className="bg-[#FAF5EE] min-h-[75vh]">
       {/* Dark About Hero with real HB Fast Food & Ice Bar Chef/Shop feel */}
       <section className="relative overflow-hidden bg-[#0C0805]">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <Ambient3DBackdrop />
+        <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-8 py-12 lg:py-0">
             <div className="lg:col-span-6 lg:py-20 z-10">
-              <h1 className="font-display italic text-5xl sm:text-6xl font-extrabold text-[#FFC107] leading-tight">
+              <h1 className="animate-hero-rise hero-delay-1 font-display italic text-5xl sm:text-6xl font-extrabold text-gold-shimmer leading-tight">
                 About Us
               </h1>
-              <p className="mt-2 font-display italic text-xl sm:text-2xl text-[#FAF5EE] font-semibold">
+              <p className="animate-hero-rise hero-delay-2 mt-2 font-display italic text-xl sm:text-2xl text-[#FAF5EE] font-semibold">
                 HB Fast Food &amp; Ice Bar
               </p>
-              <p className="mt-4 text-sm sm:text-base text-[#DED2C2] leading-relaxed max-w-lg">
-                At HB Fast Food & Ice Bar, we bring Faisalabad&apos;s favorite street-food flavors together under one roof — juicy burgers, creamy chicken shawarma, live charcoal BBQ tikka, crispy zinger, royal cream chaat, fresh fruit chaat, and ice cream milkshakes made fresh daily.
+              <p className="animate-hero-rise hero-delay-3 mt-4 text-sm sm:text-base text-[#DED2C2] leading-relaxed max-w-lg">
+                At HB Fast Food &amp; Ice Bar, we bring Faisalabad&apos;s favorite street-food flavors together under one roof — juicy burgers, creamy chicken shawarma, live charcoal BBQ tikka, crispy zinger, royal cream chaat, fresh fruit chaat, and ice cream milkshakes made fresh daily.
               </p>
 
-              <div className="mt-7 flex flex-wrap items-center gap-3">
+              <div className="animate-hero-rise hero-delay-4 mt-7 flex flex-wrap items-center gap-3">
                 <button
                   type="button"
                   onClick={() => storyRef.current?.scrollIntoView({ behavior: 'smooth' })}
-                  className="inline-flex items-center gap-2 rounded-full bg-[#FFC107] px-6 py-3 text-sm font-extrabold text-[#1A120A] hover:bg-[#F5B000] transition-colors cursor-pointer"
+                  className="btn-shimmer inline-flex items-center gap-2 rounded-full bg-[#FFC107] px-6 py-3 text-sm font-extrabold text-[#1A120A] hover:bg-[#F5B000] transition-colors cursor-pointer"
                 >
                   Our Story
                   <ArrowRight className="h-4 w-4" />
@@ -77,34 +80,36 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
 
       {/* Our Values Card Strip */}
       <section ref={storyRef} className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 -mt-8 relative z-20">
-        <div className="rounded-3xl bg-white border border-[#E7DAC6] shadow-xl px-6 py-8 sm:px-10">
-          <h2 className="text-center font-display text-2xl sm:text-3xl font-extrabold text-[#1A120A]">
-            Our Values
-          </h2>
+        <ScrollReveal variant="tilt-in">
+          <div className="rounded-3xl bg-white border border-[#E7DAC6] shadow-xl px-6 py-8 sm:px-10">
+            <h2 className="text-center font-display text-2xl sm:text-3xl font-extrabold text-[#1A120A]">
+              Our Values
+            </h2>
 
-          <div className="mt-7 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 divide-y sm:divide-y-0 lg:divide-x divide-[#EFE5D5]">
-            {VALUES_LIST.map((val) => {
-              const Icon = VALUE_ICONS[val.icon];
-              return (
-                <div
-                  key={val.title}
-                  className="flex flex-col items-center text-center pt-5 first:pt-0 sm:pt-0 lg:px-4"
-                >
+            <div className="mt-7 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 divide-y sm:divide-y-0 lg:divide-x divide-[#EFE5D5]">
+              {VALUES_LIST.map((val) => {
+                const Icon = VALUE_ICONS[val.icon];
+                return (
                   <div
-                    className={`mb-3 flex h-14 w-14 items-center justify-center rounded-2xl ${VALUE_COLORS[val.icon]}`}
+                    key={val.title}
+                    className="group flex flex-col items-center text-center pt-5 first:pt-0 sm:pt-0 lg:px-4"
                   >
-                    <Icon className="h-7 w-7" />
+                    <div
+                      className={`mb-3 flex h-14 w-14 items-center justify-center rounded-2xl transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3 ${VALUE_COLORS[val.icon]}`}
+                    >
+                      <Icon className="h-7 w-7" />
+                    </div>
+                    <h3 className="text-base font-extrabold text-[#1A120A]">{val.title}</h3>
+                    <p className="text-xs font-semibold text-[#C27803] mt-0.5">{val.subtitle}</p>
+                    <p className="mt-2 text-xs text-[#6B5C4D] leading-relaxed max-w-[210px]">
+                      {val.description}
+                    </p>
                   </div>
-                  <h3 className="text-base font-extrabold text-[#1A120A]">{val.title}</h3>
-                  <p className="text-xs font-semibold text-[#C27803] mt-0.5">{val.subtitle}</p>
-                  <p className="mt-2 text-xs text-[#6B5C4D] leading-relaxed max-w-[210px]">
-                    {val.description}
-                  </p>
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
           </div>
-        </div>
+        </ScrollReveal>
       </section>
 
       {/* Why Choose HB Fast Food & Ice Bar? + Real Storefront Photo */}

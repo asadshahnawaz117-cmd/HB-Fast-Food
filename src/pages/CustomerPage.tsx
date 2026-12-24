@@ -5,6 +5,7 @@ import {
   Copy,
   Database,
   Eye,
+  Lock,
   Mail,
   MessageSquare,
   Monitor,
@@ -55,6 +56,7 @@ interface CustomerPageProps {
   onClearVisits: () => void;
   onNavigate: (page: PageRoute) => void;
   onShowToast: (msg: string) => void;
+  onLock?: () => void;
 }
 
 type ActiveTab = 'messages' | 'orders' | 'signins' | 'visits' | 'menu' | 'shop';
@@ -111,6 +113,7 @@ export function CustomerPage({
   onClearVisits,
   onNavigate,
   onShowToast,
+  onLock,
 }: CustomerPageProps) {
   const {
     menuItems,
@@ -367,6 +370,16 @@ export function CustomerPage({
                 <UserCheck className="h-4 w-4" />
                 Sign In Page
               </button>
+              {onLock && (
+                <button
+                  type="button"
+                  onClick={onLock}
+                  className="inline-flex items-center gap-2 rounded-full border border-[#EF4444]/60 bg-[#EF4444]/15 px-4 py-2.5 text-xs font-extrabold text-[#FCA5A5] hover:bg-[#EF4444] hover:text-white transition-colors cursor-pointer"
+                >
+                  <Lock className="h-3.5 w-3.5" />
+                  Lock
+                </button>
+              )}
             </div>
           </div>
         </div>

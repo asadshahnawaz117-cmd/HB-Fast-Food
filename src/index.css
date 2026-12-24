@@ -119,48 +119,48 @@ a {
   animation: lampSwing 600ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* === Animorio-Inspired Modern Motion System === */
+/* === Animorio-Inspired Pro Motion System === */
 
-/* 1. Smooth Page Switch Entrance */
+/* 1. Smooth Cinematic Page Switch Entrance */
 @keyframes pageEnter {
   from {
     opacity: 0;
-    transform: translateY(14px);
-    filter: blur(4px);
+    transform: translateY(16px) scale(0.992);
+    filter: blur(5px);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translateY(0) scale(1);
     filter: blur(0);
   }
 }
 
 .animate-page-enter {
-  animation: pageEnter 460ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: pageEnter 500ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 /* 2. Staggered Kinetic Hero Text Reveal */
 @keyframes heroRise {
   from {
     opacity: 0;
-    transform: translateY(24px);
-    filter: blur(5px);
+    transform: translateY(28px) scale(0.985);
+    filter: blur(6px);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translateY(0) scale(1);
     filter: blur(0);
   }
 }
 
 .animate-hero-rise {
-  animation: heroRise 650ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: heroRise 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .hero-delay-1 { animation-delay: 80ms; }
-.hero-delay-2 { animation-delay: 180ms; }
-.hero-delay-3 { animation-delay: 280ms; }
-.hero-delay-4 { animation-delay: 380ms; }
+.hero-delay-2 { animation-delay: 190ms; }
+.hero-delay-3 { animation-delay: 300ms; }
+.hero-delay-4 { animation-delay: 420ms; }
 
 /* 3. Liquid Golden Text Shimmer */
 @keyframes goldShimmerText {
@@ -170,26 +170,26 @@ a {
 }
 
 .text-gold-shimmer {
-  background: linear-gradient(110deg, #FFC107 15%, #FFF4B8 45%, #F59E0B 65%, #FFC107 95%);
-  background-size: 240% 240%;
+  background: linear-gradient(110deg, #FFC107 10%, #FFF6C2 42%, #F59E0B 64%, #FF9100 80%, #FFC107 100%);
+  background-size: 260% 260%;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  animation: goldShimmerText 4.5s ease-in-out infinite;
+  animation: goldShimmerText 4.2s ease-in-out infinite;
 }
 
 /* 4. Slow Cinematic Hero Ken Burns Zoom */
 @keyframes heroSlowZoom {
-  0% { transform: scale(1); }
-  50% { transform: scale(1.06); }
-  100% { transform: scale(1); }
+  0% { transform: scale(1) translate3d(0, 0, 0); }
+  50% { transform: scale(1.075) translate3d(-1%, -0.8%, 0); }
+  100% { transform: scale(1) translate3d(0, 0, 0); }
 }
 
 .animate-hero-zoom {
   animation: heroSlowZoom 18s ease-in-out infinite;
 }
 
-/* 5. Floating Golden Embers / Bokeh Particles */
+/* 5. Floating Golden Embers / Bokeh Particles & Stage Floats */
 @keyframes floatEmber {
   0% {
     transform: translateY(0) translateX(0) scale(0.8);
@@ -215,6 +215,141 @@ a {
   animation: floatEmber linear infinite;
 }
 
+@keyframes floatSlow {
+  0%, 100% { transform: translateZ(26px) rotate(-7deg) translateY(0px); }
+  50% { transform: translateZ(26px) rotate(-5deg) translateY(-10px); }
+}
+
+@keyframes floatSlowDelayed {
+  0%, 100% { transform: translateZ(32px) rotate(7deg) translateY(0px); }
+  50% { transform: translateZ(32px) rotate(5deg) translateY(-11px); }
+}
+
+.animate-float-slow {
+  animation: floatSlow 4.8s ease-in-out infinite;
+}
+
+.animate-float-slow-delayed {
+  animation: floatSlowDelayed 5.4s ease-in-out infinite 0.8s;
+}
+
+/* 5b. Rotating Hero Conic Gold Frame & Swap */
+@property --hb-border-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes spinBorderAngle {
+  from { --hb-border-angle: 0deg; }
+  to { --hb-border-angle: 360deg; }
+}
+
+.hero-conic-frame {
+  background: conic-gradient(
+    from var(--hb-border-angle),
+    rgba(255, 193, 7, 0.25),
+    #FFC107 18%,
+    #FFF3B0 28%,
+    #D62018 46%,
+    rgba(255, 193, 7, 0.25) 65%,
+    #FFC107 86%,
+    rgba(255, 193, 7, 0.25)
+  );
+  animation: spinBorderAngle 5.2s linear infinite;
+}
+
+@keyframes heroCardSwap {
+  from {
+    opacity: 0;
+    transform: scale(0.95) rotateY(-10deg);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) rotateY(0deg);
+    filter: blur(0);
+  }
+}
+
+.animate-hero-card-swap {
+  animation: heroCardSwap 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes dotProgressFill {
+  from { width: 0%; }
+  to { width: 100%; }
+}
+
+.animate-dot-progress {
+  animation: dotProgressFill linear forwards;
+}
+
+@keyframes stageRingPulse {
+  0%, 100% { opacity: 0.48; }
+  50% { opacity: 0.92; }
+}
+
+.animate-stage-ring {
+  animation: stageRingPulse 3.6s ease-in-out infinite;
+}
+
+.animate-stage-ring-rev {
+  animation: stageRingPulse 4.4s ease-in-out infinite reverse;
+}
+
+/* 5c. Interactive Product Card Animated Aura & Floating +1 */
+.card-animated-border {
+  position: relative;
+}
+
+.card-animated-border::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: conic-gradient(
+    from var(--hb-border-angle),
+    transparent 0deg,
+    rgba(255, 193, 7, 0.85) 65deg,
+    rgba(214, 32, 24, 0.6) 115deg,
+    transparent 165deg,
+    transparent 360deg
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 25;
+  transition: opacity 280ms ease;
+  animation: spinBorderAngle 3.6s linear infinite;
+}
+
+.card-animated-border:hover::before {
+  opacity: 1;
+}
+
+@keyframes floatPlusOne {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 6px) scale(0.75);
+  }
+  25% {
+    opacity: 1;
+    transform: translate(-50%, -14px) scale(1.08);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -36px) scale(0.95);
+  }
+}
+
+.animate-plus-one {
+  animation: floatPlusOne 820ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
 /* 6. Glossy Shimmer Sweep CTA Button */
 .btn-shimmer {
   position: relative;
@@ -231,11 +366,11 @@ a {
   background: linear-gradient(
     115deg,
     transparent 0%,
-    rgba(255, 255, 255, 0.55) 50%,
+    rgba(255, 255, 255, 0.58) 50%,
     transparent 100%
   );
   transform: skewX(-20deg);
-  transition: left 600ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition: left 620ms cubic-bezier(0.16, 1, 0.3, 1);
   pointer-events: none;
 }
 
@@ -243,10 +378,15 @@ a {
   left: 145%;
 }
 
-/* 7. Smooth Infinite Marquee Ticker */
+/* 7. Dual-Direction Smooth Infinite Marquee Ticker */
 @keyframes marqueeScroll {
   from { transform: translateX(0); }
   to { transform: translateX(-50%); }
+}
+
+@keyframes marqueeScrollReverse {
+  from { transform: translateX(-50%); }
+  to { transform: translateX(0); }
 }
 
 .animate-marquee {
@@ -255,23 +395,72 @@ a {
   animation: marqueeScroll 28s linear infinite;
 }
 
-.marquee-wrapper:hover .animate-marquee {
+.animate-marquee-reverse {
+  display: flex;
+  width: max-content;
+  animation: marqueeScrollReverse 32s linear infinite;
+}
+
+.marquee-fade-x {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+}
+
+.marquee-wrapper:hover .animate-marquee,
+.marquee-wrapper:hover .animate-marquee-reverse {
   animation-play-state: paused;
 }
 
-/* 8. Scroll Reveal Transition */
+/* 8. Multi-Variant Animorio Scroll Reveal Presets */
 .reveal-base {
   opacity: 0;
-  transform: translateY(22px) scale(0.985);
   transition:
-    opacity 580ms cubic-bezier(0.16, 1, 0.3, 1),
-    transform 580ms cubic-bezier(0.16, 1, 0.3, 1);
+    opacity 620ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 620ms cubic-bezier(0.16, 1, 0.3, 1),
+    filter 620ms cubic-bezier(0.16, 1, 0.3, 1);
   will-change: opacity, transform;
+}
+
+.reveal-rise {
+  transform: translateY(26px) scale(0.985);
+}
+
+.reveal-blur-in {
+  transform: translateY(14px) scale(0.97);
+  filter: blur(8px);
+}
+
+.reveal-slide-left {
+  transform: translateX(-32px);
+}
+
+.reveal-slide-right {
+  transform: translateX(32px);
+}
+
+.reveal-scale-pop {
+  transform: scale(0.9);
+}
+
+.reveal-tilt-in {
+  transform: perspective(900px) rotateX(12deg) translateY(20px);
 }
 
 .reveal-base.reveal-visible {
   opacity: 1;
-  transform: translateY(0) scale(1);
+  transform: translate3d(0, 0, 0) scale(1) rotateX(0deg);
+  filter: blur(0);
+}
+
+/* 8b. Animated Aurora Sweep for Promo / Combo Hero Cards */
+@keyframes auroraSweep {
+  0% { transform: translateX(-45%) rotate(12deg); opacity: 0.25; }
+  50% { transform: translateX(45%) rotate(12deg); opacity: 0.55; }
+  100% { transform: translateX(-45%) rotate(12deg); opacity: 0.25; }
+}
+
+.animate-aurora-sweep {
+  animation: auroraSweep 8.5s ease-in-out infinite;
 }
 
 /* 9. Subtle Heart Pop & Toast Slide */

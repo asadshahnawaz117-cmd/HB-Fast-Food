@@ -69,7 +69,7 @@ export function ProductCard({
           ? `perspective(900px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg) translateY(-4px)`
           : 'perspective(900px) rotateX(0deg) rotateY(0deg) translateY(0)',
       }}
-      className={`group relative flex h-full flex-col bg-white rounded-2xl border border-[#E7DAC6] overflow-hidden shadow-sm hover:shadow-[0_18px_36px_rgba(26,18,10,0.14)] hover:border-[#FFC107]/70 transition-[transform,box-shadow,border-color] duration-200 ease-out will-change-transform ${
+      className={`card-animated-border group relative flex h-full flex-col bg-white rounded-2xl border border-[#E7DAC6] overflow-hidden shadow-sm hover:shadow-[0_22px_42px_rgba(26,18,10,0.18)] hover:border-[#FFC107]/70 transition-[transform,box-shadow,border-color] duration-200 ease-out will-change-transform ${
         onOpenDetail ? 'cursor-pointer' : ''
       }`}
     >
@@ -150,27 +150,37 @@ export function ProductCard({
             )}
           </div>
 
-          <button
-            type="button"
-            onClick={handleAdd}
-            className={`btn-shimmer inline-flex items-center gap-1 rounded-full px-3.5 py-1.5 text-xs font-bold whitespace-nowrap shrink-0 transition-all duration-150 cursor-pointer ${
-              justAdded
-                ? 'bg-[#1D7A3A] text-white scale-105'
-                : 'bg-[#FFC107] text-[#1A120A] hover:bg-[#F5B000] active:scale-95'
-            }`}
-          >
-            {justAdded ? (
-              <>
-                <Check className="h-3.5 w-3.5" />
-                Added
-              </>
-            ) : (
-              <>
-                Add
-                <Plus className="h-3.5 w-3.5" />
-              </>
+          <div className="relative shrink-0">
+            {justAdded && (
+              <span
+                aria-hidden="true"
+                className="animate-plus-one pointer-events-none absolute left-1/2 -top-2 z-30 rounded-full bg-[#1D7A3A] px-2 py-0.5 text-[10px] font-extrabold text-white shadow-lg whitespace-nowrap"
+              >
+                +1 Added
+              </span>
             )}
-          </button>
+            <button
+              type="button"
+              onClick={handleAdd}
+              className={`btn-shimmer inline-flex items-center gap-1 rounded-full px-3.5 py-1.5 text-xs font-bold whitespace-nowrap shrink-0 transition-all duration-150 cursor-pointer ${
+                justAdded
+                  ? 'bg-[#1D7A3A] text-white scale-105'
+                  : 'bg-[#FFC107] text-[#1A120A] hover:bg-[#F5B000] active:scale-95'
+              }`}
+            >
+              {justAdded ? (
+                <>
+                  <Check className="h-3.5 w-3.5" />
+                  Added
+                </>
+              ) : (
+                <>
+                  Add
+                  <Plus className="h-3.5 w-3.5" />
+                </>
+              )}
+            </button>
+          </div>
         </div>
       </div>
     </article>

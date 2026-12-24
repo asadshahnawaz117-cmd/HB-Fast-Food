@@ -288,7 +288,7 @@ export function Header({
         {/* Top scroll progress indicator */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute top-0 left-0 h-[2.5px] w-full origin-left bg-gradient-to-r from-[#E89611] via-[#FFE169] to-[#FFC107] transition-transform duration-100 ease-out"
+          className="pointer-events-none absolute top-0 left-0 h-[2.5px] w-full origin-left bg-gradient-to-r from-[#D62018] via-[#FFC107] to-[#FFE082] shadow-[0_0_12px_rgba(255,193,7,0.8)] transition-transform duration-100 ease-out"
           style={{ transform: `scaleX(${scrollProgress})` }}
         />
 

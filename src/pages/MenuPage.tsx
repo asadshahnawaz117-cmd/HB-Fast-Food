@@ -15,6 +15,8 @@ import type { MenuCategory, MenuItem, PageRoute } from '../types';
 import { useStore } from '../context/StoreContext';
 import { ProductCard } from '../components/ProductCard';
 import { SafeImage } from '../components/SafeImage';
+import { ScrollReveal } from '../components/ScrollReveal';
+import { Ambient3DBackdrop } from '../components/Ambient3DBackdrop';
 
 interface MenuPageProps {
   activeCategory: MenuCategory;
@@ -67,25 +69,26 @@ export function MenuPage({
 
   return (
     <div className="bg-[#FAF5EE] min-h-[75vh]">
-      {/* Dark Menu Hero with real shawarma photo (NO pizza!) */}
+      {/* Dark Menu Hero with real shawarma photo */}
       <section className="relative overflow-hidden bg-[#0C0805]">
         <div className="absolute inset-0">
           <SafeImage
             src={ASSETS.shawarmaPlatter}
             alt="Fresh grilled chicken shawarma platter at HB Fast Food & Ice Bar"
             objectPosition="72% 48%"
-            className="h-full w-full object-cover"
+            className="h-full w-full object-cover animate-hero-zoom opacity-65"
           />
           <div className="hero-vignette absolute inset-0" />
         </div>
+        <Ambient3DBackdrop />
         <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
-          <p className="font-display italic text-2xl sm:text-3xl text-[#FAF5EE] font-semibold">
+          <p className="animate-hero-rise hero-delay-1 font-display italic text-2xl sm:text-3xl text-[#FAF5EE] font-semibold">
             Our Delicious
           </p>
-          <h1 className="font-display italic text-5xl sm:text-6xl font-extrabold text-[#FFC107] leading-tight">
+          <h1 className="animate-hero-rise hero-delay-2 font-display italic text-5xl sm:text-6xl font-extrabold text-gold-shimmer leading-tight">
             Menu
           </h1>
-          <p className="mt-2 text-sm sm:text-base text-[#EAE0D0] max-w-md font-medium">
+          <p className="animate-hero-rise hero-delay-3 mt-2 text-sm sm:text-base text-[#EAE0D0] max-w-md font-medium">
             Freshly grilled burgers, creamy chicken shawarma, live charcoal BBQ tikka, crispy zinger, cream chaat, fruit chaat, and thick Ice Bar shakes.
           </p>
         </div>
@@ -191,61 +194,73 @@ export function MenuPage({
               </div>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5 items-stretch">
-                {filteredItems.map((item) => (
-                  <ProductCard
-                    key={item.id}
-                    item={item}
-                    isFavorite={favorites.includes(item.id)}
-                    onToggleFavorite={onToggleFavorite}
-                    onAddToCart={onAddToCart}
-                    onOpenDetail={onOpenDetail}
-                  />
+                {filteredItems.map((item, idx) => (
+                  <ScrollReveal
+                    key={`${activeCategory}-${item.id}`}
+                    variant="scale-pop"
+                    delayMs={Math.min(idx * 45, 320)}
+                    className="h-full"
+                  >
+                    <ProductCard
+                      item={item}
+                      isFavorite={favorites.includes(item.id)}
+                      onToggleFavorite={onToggleFavorite}
+                      onAddToCart={onAddToCart}
+                      onOpenDetail={onOpenDetail}
+                    />
+                  </ScrollReveal>
                 ))}
               </div>
             )}
 
-            {/* Special Combo Deal Banner */}
-            <div className="mt-10 overflow-hidden rounded-2xl bg-[#0C0805] border border-[#FFC107]/35 shadow-xl">
-              <div className="flex flex-col md:flex-row items-center justify-between gap-6 p-6 sm:p-8 relative">
-                <div className="z-10">
-                  <h3 className="font-display italic text-2xl sm:text-3xl font-extrabold text-[#FFC107]">
-                    Special Combo Deal
-                  </h3>
-                  <p className="mt-1 text-sm sm:text-base font-medium text-[#FAF5EE]">
-                    Burger + Fries + Drink
-                  </p>
-                </div>
-
-                <div className="hidden md:block h-24 w-48 overflow-hidden rounded-xl border border-white/10">
-                  <SafeImage
-                    src={ASSETS.burgerFeast}
-                    alt="Special combo burger fries and drink"
-                    objectPosition="72% 58%"
-                    className="h-full w-full object-cover"
-                  />
-                </div>
-
-                <div className="z-10 flex items-center gap-4">
-                  <div className="text-right">
-                    <span className="text-xs text-[#E8D9C5] block">Only</span>
-                    <span className="text-2xl sm:text-3xl font-extrabold text-[#FFC107] tabular-nums">
-                      $9.99
-                    </span>
+            {/* Special Combo Deal Banner with Aurora Sweep */}
+            <ScrollReveal variant="tilt-in" className="mt-10">
+              <div className="relative overflow-hidden rounded-2xl bg-[#0C0805] border border-[#FFC107]/35 shadow-xl">
+                <div
+                  aria-hidden="true"
+                  className="animate-aurora-sweep pointer-events-none absolute -inset-y-16 left-1/4 w-80 rounded-full bg-gradient-to-r from-[#D62018]/25 via-[#FFC107]/25 to-transparent blur-3xl"
+                />
+                <div className="flex flex-col md:flex-row items-center justify-between gap-6 p-6 sm:p-8 relative z-10">
+                  <div className="z-10">
+                    <h3 className="font-display italic text-2xl sm:text-3xl font-extrabold text-gold-shimmer">
+                      Special Combo Deal
+                    </h3>
+                    <p className="mt-1 text-sm sm:text-base font-medium text-[#FAF5EE]">
+                      Burger + Fries + Drink
+                    </p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (specialCombo) onAddToCart(specialCombo);
-                      onNavigate('order');
-                    }}
-                    className="inline-flex items-center gap-2 rounded-full bg-[#FFC107] px-5 py-2.5 text-sm font-extrabold text-[#1A120A] hover:bg-[#F5B000] whitespace-nowrap transition-colors cursor-pointer"
-                  >
-                    Order Now
-                    <ArrowRight className="h-4 w-4" />
-                  </button>
+
+                  <div className="hidden md:block h-24 w-48 overflow-hidden rounded-xl border border-white/10">
+                    <SafeImage
+                      src={ASSETS.burgerFeast}
+                      alt="Special combo burger fries and drink"
+                      objectPosition="72% 58%"
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+
+                  <div className="z-10 flex items-center gap-4">
+                    <div className="text-right">
+                      <span className="text-xs text-[#E8D9C5] block">Only</span>
+                      <span className="text-2xl sm:text-3xl font-extrabold text-[#FFC107] tabular-nums">
+                        $9.99
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (specialCombo) onAddToCart(specialCombo);
+                        onNavigate('order');
+                      }}
+                      className="btn-shimmer inline-flex items-center gap-2 rounded-full bg-[#FFC107] px-5 py-2.5 text-sm font-extrabold text-[#1A120A] hover:bg-[#F5B000] whitespace-nowrap transition-colors cursor-pointer"
+                    >
+                      Order Now
+                      <ArrowRight className="h-4 w-4" />
+                    </button>
+                  </div>
                 </div>
               </div>
-            </div>
+            </ScrollReveal>
           </div>
         </div>
       </section>
