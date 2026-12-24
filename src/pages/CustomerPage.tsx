@@ -6,16 +6,19 @@ import {
   Database,
   Eye,
   Mail,
+  MessageSquare,
   Monitor,
   Pencil,
   Plus,
   RefreshCw,
+  Reply,
   Save,
   Search,
   Settings,
   ShoppingBag,
   Smartphone,
   Trash2,
+  Upload,
   UserCheck,
   Users,
   Utensils,
@@ -23,6 +26,7 @@ import {
 } from 'lucide-react';
 import { ASSETS } from '../data/storeData';
 import type {
+  ContactMessage,
   CustomerSignInRecord,
   MenuCategory,
   MenuItem,
@@ -38,18 +42,22 @@ interface CustomerPageProps {
   customers: CustomerSignInRecord[];
   visits: SiteVisitRecord[];
   orders: OrderRecord[];
+  messages: ContactMessage[];
   ordersCount: number;
   cloudNeedsSql: boolean;
   cloudSyncing: boolean;
   onRefreshCloud: () => void;
   onUpdateOrderStatus: (id: string, status: OrderRecord['status']) => void;
+  onDeleteOrder: (id: string) => void;
+  onDeleteMessage: (id: string) => void;
+  onDeleteSignIn: (id: string) => void;
   onClearCustomers: () => void;
   onClearVisits: () => void;
   onNavigate: (page: PageRoute) => void;
   onShowToast: (msg: string) => void;
 }
 
-type ActiveTab = 'signins' | 'visits' | 'orders' | 'menu' | 'shop';
+type ActiveTab = 'messages' | 'orders' | 'signins' | 'visits' | 'menu' | 'shop';
 
 const EDITABLE_CATEGORIES: Exclude<MenuCategory, 'All Items'>[] = [
   'Burgers',
@@ -90,11 +98,15 @@ export function CustomerPage({
   customers,
   visits,
   orders,
+  messages,
   ordersCount,
   cloudNeedsSql,
   cloudSyncing,
   onRefreshCloud,
   onUpdateOrderStatus,
+  onDeleteOrder,
+  onDeleteMessage,
+  onDeleteSignIn,
   onClearCustomers,
   onClearVisits,
   onNavigate,
@@ -106,13 +118,15 @@ export function CustomerPage({
     cloudConnected,
     upsertMenuItem,
     removeMenuItem,
+    seedDefaultMenu,
     updateShopSettings,
   } = useStore();
 
-  const [activeTab, setActiveTab] = useState<ActiveTab>('signins');
+  const [activeTab, setActiveTab] = useState<ActiveTab>('messages');
   const [search, setSearch] = useState('');
   const [confirmClear, setConfirmClear] = useState(false);
   const [copiedSql, setCopiedSql] = useState(false);
+  const [seedingMenu, setSeedingMenu] = useState(false);
 
   // Menu editor state
   const [editingItem, setEditingItem] = useState<typeof EMPTY_FORM | null>(null);
@@ -147,9 +161,31 @@ export function CustomerPage({
     }
   };
 
+  const handleSeedMenu = async () => {
+    setSeedingMenu(true);
+    const ok = await seedDefaultMenu();
+    setSeedingMenu(false);
+    onShowToast(
+      ok
+        ? 'Saare Menu items Supabase par upload ho gaye!'
+        : 'Menu upload nahi hua, pehle SQL Run check karein.'
+    );
+  };
+
   const uniqueEmails = useMemo(() => {
     return new Set(customers.map((c) => c.email.trim().toLowerCase())).size;
   }, [customers]);
+
+  const filteredMessages = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return messages;
+    return messages.filter(
+      (m) =>
+        m.name.toLowerCase().includes(q) ||
+        m.email.toLowerCase().includes(q) ||
+        m.message.toLowerCase().includes(q)
+    );
+  }, [messages, search]);
 
   const filteredCustomers = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -255,7 +291,7 @@ export function CustomerPage({
     onShowToast(
       savedCloud
         ? `"${item.name}" Supabase par save ho gaya — sab emails/devices par live hai!`
-        : `"${item.name}" locally save hua. Cloud sync ke liye Copy SQL run karein.`
+        : `"${item.name}" locally save hua.`
     );
   };
 
@@ -265,7 +301,7 @@ export function CustomerPage({
     onShowToast(
       removedCloud
         ? 'Item Supabase se delete ho gaya — sab devices par update ho gaya!'
-        : 'Item locally remove hua. Cloud sync ke liye Copy SQL run karein.'
+        : 'Item locally remove hua.'
     );
   };
 
@@ -283,14 +319,15 @@ export function CustomerPage({
     onShowToast(
       savedCloud
         ? 'Shop Info live update ho gayi — sab emails aur phones par show hogi!'
-        : 'Shop Info locally save hui. Cloud sync ke liye Copy SQL run karein.'
+        : 'Shop Info locally save hui.'
     );
   };
 
   const TABS: { id: ActiveTab; label: string; icon: typeof Users }[] = [
+    { id: 'messages', label: `Messages (${messages.length})`, icon: MessageSquare },
+    { id: 'orders', label: `Orders (${orders.length})`, icon: ShoppingBag },
     { id: 'signins', label: `Sign-Ins (${customers.length})`, icon: UserCheck },
     { id: 'visits', label: `Visits (${visits.length})`, icon: Eye },
-    { id: 'orders', label: `Orders (${orders.length})`, icon: ShoppingBag },
     { id: 'menu', label: `Manage Menu (${menuItems.length})`, icon: Utensils },
     { id: 'shop', label: 'Shop Info', icon: Settings },
   ];
@@ -303,24 +340,16 @@ export function CustomerPage({
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-[#FFC107]">
-                HB Fast Food &amp; Ice Bar
+                HB Fast Food &amp; Ice Bar · Supabase Backend
               </p>
               <h1 className="mt-1 font-display italic text-4xl sm:text-5xl font-extrabold text-white">
                 Customer &amp; Backend
               </h1>
               <p className="mt-2 max-w-2xl text-sm text-[#D6C7B6]">
-                Yahan se aap Menu prices, Shop info, Orders, Sign-Ins aur Website Visits live update kar sakte hain — koi bhi tabdeeli har doosri email aur mobile/PC par foran show hogi.
+                Aap ke saare Supabase Messages, Orders, Sign-Ins, Website Visits, Menu items, aur Shop Info yahan live connected hain — kuch bhi edit ya delete karein ge to sab emails aur phones par foran update hoga.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={handleCopySql}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#FFC107]/45 bg-[#1C140D] px-4 py-2.5 text-xs font-extrabold text-[#FFC107] hover:bg-[#FFC107] hover:text-[#1A120A] transition-colors cursor-pointer"
-              >
-                {copiedSql ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-                {copiedSql ? 'SQL Copied!' : 'Copy Full SQL'}
-              </button>
               <button
                 type="button"
                 onClick={onRefreshCloud}
@@ -354,11 +383,11 @@ export function CustomerPage({
                 </span>
                 <div>
                   <h2 className="text-sm sm:text-base font-extrabold text-[#FFC107]">
-                    Supabase Live Backend Setup (1-Time)
+                    Supabase Table Setup (1-Time)
                   </h2>
                   <p className="mt-1 text-xs text-[#D6C7B6] max-w-2xl leading-relaxed">
                     <strong>Copy Full SQL</strong> dabayein → Supabase Dashboard →{' '}
-                    <strong>SQL Editor</strong> → Paste → <strong>Run</strong>. Yeh menu, shop info, orders, sign-ins aur visits ki tables seed kar dega aur real-time sync on ho jayega — uske baad har tabdeeli sab emails aur devices par live dikhegi!
+                    <strong>SQL Editor</strong> → Paste → <strong>Run</strong>.
                   </p>
                 </div>
               </div>
@@ -375,54 +404,82 @@ export function CustomerPage({
         )}
 
         {/* KPI Summary Cards */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="rounded-2xl bg-white border border-[#E7DAC6] p-5 shadow-sm">
+        <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+          <button
+            type="button"
+            onClick={() => setActiveTab('messages')}
+            className="rounded-2xl bg-white border border-[#E7DAC6] p-4 sm:p-5 text-left shadow-sm hover:border-[#FFC107] transition-colors cursor-pointer"
+          >
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-[#6B5C4D]">Total Sign-Ins</span>
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FEF3C7] text-[#B45309]">
+              <span className="text-xs font-bold text-[#6B5C4D]">Messages</span>
+              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#EDE9FE] text-[#6D28D9]">
+                <MessageSquare className="h-4 w-4" />
+              </span>
+            </div>
+            <p className="mt-2 text-2xl sm:text-3xl font-extrabold text-[#1A120A] tabular-nums">
+              {messages.length}
+            </p>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab('orders')}
+            className="rounded-2xl bg-white border border-[#E7DAC6] p-4 sm:p-5 text-left shadow-sm hover:border-[#FFC107] transition-colors cursor-pointer"
+          >
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-[#6B5C4D]">Orders</span>
+              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#FEE2E2] text-[#D62018]">
+                <ShoppingBag className="h-4 w-4" />
+              </span>
+            </div>
+            <p className="mt-2 text-2xl sm:text-3xl font-extrabold text-[#1A120A] tabular-nums">
+              {ordersCount}
+            </p>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab('signins')}
+            className="rounded-2xl bg-white border border-[#E7DAC6] p-4 sm:p-5 text-left shadow-sm hover:border-[#FFC107] transition-colors cursor-pointer"
+          >
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-[#6B5C4D]">Sign-Ins</span>
+              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#FEF3C7] text-[#B45309]">
                 <UserCheck className="h-4 w-4" />
               </span>
             </div>
-            <p className="mt-2 text-3xl font-extrabold text-[#1A120A] tabular-nums">
+            <p className="mt-2 text-2xl sm:text-3xl font-extrabold text-[#1A120A] tabular-nums">
               {customers.length}
             </p>
-          </div>
+          </button>
 
-          <div className="rounded-2xl bg-white border border-[#E7DAC6] p-5 shadow-sm">
+          <div className="rounded-2xl bg-white border border-[#E7DAC6] p-4 sm:p-5 shadow-sm">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-[#6B5C4D]">Unique Emails</span>
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#E0F2FE] text-[#0369A1]">
+              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#E0F2FE] text-[#0369A1]">
                 <Users className="h-4 w-4" />
               </span>
             </div>
-            <p className="mt-2 text-3xl font-extrabold text-[#1A120A] tabular-nums">
+            <p className="mt-2 text-2xl sm:text-3xl font-extrabold text-[#1A120A] tabular-nums">
               {uniqueEmails}
             </p>
           </div>
 
-          <div className="rounded-2xl bg-white border border-[#E7DAC6] p-5 shadow-sm">
+          <button
+            type="button"
+            onClick={() => setActiveTab('visits')}
+            className="col-span-2 lg:col-span-1 rounded-2xl bg-white border border-[#E7DAC6] p-4 sm:p-5 text-left shadow-sm hover:border-[#FFC107] transition-colors cursor-pointer"
+          >
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-[#6B5C4D]">Website Visits</span>
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#DCFCE7] text-[#15803D]">
+              <span className="text-xs font-bold text-[#6B5C4D]">Visits</span>
+              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#DCFCE7] text-[#15803D]">
                 <Eye className="h-4 w-4" />
               </span>
             </div>
-            <p className="mt-2 text-3xl font-extrabold text-[#1A120A] tabular-nums">
+            <p className="mt-2 text-2xl sm:text-3xl font-extrabold text-[#1A120A] tabular-nums">
               {visits.length}
             </p>
-          </div>
-
-          <div className="rounded-2xl bg-white border border-[#E7DAC6] p-5 shadow-sm">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-[#6B5C4D]">Orders Placed</span>
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FEE2E2] text-[#D62018]">
-                <ShoppingBag className="h-4 w-4" />
-              </span>
-            </div>
-            <p className="mt-2 text-3xl font-extrabold text-[#1A120A] tabular-nums">
-              {ordersCount}
-            </p>
-          </div>
+          </button>
         </div>
 
         {/* Main Records & Backend Control Card */}
@@ -441,6 +498,7 @@ export function CustomerPage({
                       setActiveTab(tab.id);
                       setConfirmClear(false);
                       setDeleteConfirmId(null);
+                      setSearch('');
                     }}
                     className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-extrabold transition-colors cursor-pointer whitespace-nowrap ${
                       active
@@ -464,7 +522,10 @@ export function CustomerPage({
           </div>
 
           {/* Search & Actions Bar for list tabs */}
-          {(activeTab === 'signins' || activeTab === 'visits' || activeTab === 'menu') && (
+          {(activeTab === 'messages' ||
+            activeTab === 'signins' ||
+            activeTab === 'visits' ||
+            activeTab === 'menu') && (
             <div className="flex flex-wrap items-center justify-between gap-2 mb-5">
               <div className="relative flex-1 min-w-[200px] sm:max-w-xs">
                 <Search className="h-4 w-4 text-[#8A7B6D] absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -473,26 +534,40 @@ export function CustomerPage({
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder={
-                    activeTab === 'signins'
-                      ? 'Search name or email...'
-                      : activeTab === 'visits'
-                        ? 'Search page or device...'
-                        : 'Search menu items...'
+                    activeTab === 'messages'
+                      ? 'Search messages or email...'
+                      : activeTab === 'signins'
+                        ? 'Search name or email...'
+                        : activeTab === 'visits'
+                          ? 'Search page or device...'
+                          : 'Search menu items...'
                   }
                   className="h-10 w-full rounded-full border border-[#DFD2BD] bg-[#FAF5EE] pl-9 pr-4 text-xs text-[#1A120A] focus:border-[#FFC107] focus:outline-none"
                 />
               </div>
 
               {activeTab === 'menu' ? (
-                <button
-                  type="button"
-                  onClick={() => setEditingItem({ ...EMPTY_FORM })}
-                  className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[#FFC107] px-4 text-xs font-extrabold text-[#1A120A] hover:bg-[#F5B000] transition-colors cursor-pointer"
-                >
-                  <Plus className="h-4 w-4" />
-                  Add New Dish
-                </button>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => void handleSeedMenu()}
+                    disabled={seedingMenu}
+                    className="inline-flex h-10 items-center gap-1.5 rounded-full border border-[#1D9E5C]/60 bg-[#DCFCE7] px-4 text-xs font-extrabold text-[#15803D] hover:bg-[#1D9E5C] hover:text-white transition-colors cursor-pointer disabled:opacity-60"
+                  >
+                    <Upload className="h-3.5 w-3.5" />
+                    {seedingMenu ? 'Syncing Menu...' : 'Sync Menu to Cloud'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setEditingItem({ ...EMPTY_FORM })}
+                    className="inline-flex h-10 items-center gap-1.5 rounded-full bg-[#FFC107] px-4 text-xs font-extrabold text-[#1A120A] hover:bg-[#F5B000] transition-colors cursor-pointer"
+                  >
+                    <Plus className="h-4 w-4" />
+                    Add New Dish
+                  </button>
+                </div>
               ) : (
+                activeTab !== 'messages' &&
                 (activeTab === 'signins' ? customers.length > 0 : visits.length > 0) &&
                 (confirmClear ? (
                   <div className="flex items-center gap-1.5">
@@ -501,7 +576,7 @@ export function CustomerPage({
                       onClick={handleConfirmClear}
                       className="rounded-full bg-[#D62018] px-3.5 py-2 text-xs font-bold text-white cursor-pointer"
                     >
-                      Confirm Clear
+                      Confirm Clear All
                     </button>
                     <button
                       type="button"
@@ -518,12 +593,69 @@ export function CustomerPage({
                     className="inline-flex h-10 items-center gap-1.5 rounded-full border border-[#DFD2BD] px-3.5 text-xs font-bold text-[#6B5C4D] hover:border-[#D62018] hover:text-[#D62018] transition-colors cursor-pointer"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
-                    Clear Local
+                    Clear All
                   </button>
                 ))
               )}
             </div>
           )}
+
+          {/* TAB 0: Contact Messages (live from Supabase contact_messages) */}
+          {activeTab === 'messages' &&
+            (filteredMessages.length === 0 ? (
+              <div className="rounded-2xl bg-[#FAF5EE] border border-dashed border-[#DFD2BD] py-12 px-4 text-center">
+                <MessageSquare className="mx-auto h-9 w-9 text-[#C27803]/70 mb-2" />
+                <p className="text-sm font-bold text-[#1A120A]">Abhi koi Contact Message nahi hai.</p>
+                <p className="mt-1 text-xs text-[#6B5C4D]">
+                  Jab koi Contact page se message bhejega, woh seedha yahan show hoga.
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {filteredMessages.map((msg) => (
+                  <div
+                    key={msg.id}
+                    className="rounded-2xl border border-[#E7DAC6] bg-[#FAF5EE] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-start justify-between gap-4"
+                  >
+                    <div className="space-y-1.5 min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#FFC107] text-xs font-extrabold uppercase text-[#1A120A]">
+                          {msg.name.slice(0, 1)}
+                        </span>
+                        <span className="text-sm font-extrabold text-[#1A120A]">{msg.name}</span>
+                        <span className="text-xs text-[#6B5C4D]">· {msg.date}</span>
+                      </div>
+                      <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#B45309]">
+                        <Mail className="h-3.5 w-3.5 shrink-0" />
+                        <span className="break-all">{msg.email}</span>
+                      </p>
+                      <p className="rounded-xl bg-white border border-[#EFE5D5] p-3 text-sm text-[#1A120A] leading-relaxed">
+                        {msg.message}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <a
+                        href={`mailto:${msg.email}?subject=${encodeURIComponent(
+                          'Reply from HB Fast Food & Ice Bar'
+                        )}`}
+                        className="inline-flex items-center gap-1.5 rounded-full bg-[#1A120A] px-3.5 py-2 text-xs font-bold text-[#FFC107] hover:bg-[#2E2115] transition-colors"
+                      >
+                        <Reply className="h-3.5 w-3.5" />
+                        Reply
+                      </a>
+                      <button
+                        type="button"
+                        onClick={() => onDeleteMessage(msg.id)}
+                        aria-label={`Delete message from ${msg.name}`}
+                        className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white border border-[#DFD2BD] text-[#6B5C4D] hover:border-[#D62018] hover:text-[#D62018] transition-colors cursor-pointer"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ))}
 
           {/* TAB 1: Sign-In Customers */}
           {activeTab === 'signins' &&
@@ -537,13 +669,14 @@ export function CustomerPage({
               </div>
             ) : (
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[540px] text-left text-sm">
+                <table className="w-full min-w-[580px] text-left text-sm">
                   <thead>
                     <tr className="border-b border-[#EFE5D5] text-xs font-extrabold uppercase tracking-wider text-[#6B5C4D]">
                       <th className="py-3 pr-4">Customer Name</th>
                       <th className="py-3 pr-4">Email Address</th>
                       <th className="py-3 pr-4">Device</th>
-                      <th className="py-3">Signed In Time</th>
+                      <th className="py-3 pr-4">Signed In Time</th>
+                      <th className="py-3 text-right">Action</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#F0E8DC]">
@@ -573,11 +706,21 @@ export function CustomerPage({
                             {c.device}
                           </span>
                         </td>
-                        <td className="py-3.5 text-xs text-[#6B5C4D] whitespace-nowrap">
+                        <td className="py-3.5 pr-4 text-xs text-[#6B5C4D] whitespace-nowrap">
                           <span className="inline-flex items-center gap-1">
                             <Clock className="h-3.5 w-3.5" />
                             {c.signedInAt}
                           </span>
+                        </td>
+                        <td className="py-3.5 text-right">
+                          <button
+                            type="button"
+                            onClick={() => onDeleteSignIn(c.id)}
+                            aria-label={`Delete sign-in ${c.name}`}
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white border border-[#DFD2BD] text-[#6B5C4D] hover:border-[#D62018] hover:text-[#D62018] transition-colors cursor-pointer"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
                         </td>
                       </tr>
                     ))}
@@ -623,7 +766,7 @@ export function CustomerPage({
               </div>
             ))}
 
-          {/* TAB 3: Orders Manager (Live Status Sync) */}
+          {/* TAB 3: Orders Manager (Live Status Sync + Delete) */}
           {activeTab === 'orders' &&
             (orders.length === 0 ? (
               <div className="rounded-2xl bg-[#FAF5EE] border border-dashed border-[#DFD2BD] py-12 px-4 text-center">
@@ -674,6 +817,14 @@ export function CustomerPage({
                           </button>
                         )
                       )}
+                      <button
+                        type="button"
+                        onClick={() => onDeleteOrder(order.id)}
+                        aria-label={`Delete order ${order.id}`}
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white border border-[#DFD2BD] text-[#6B5C4D] hover:border-[#D62018] hover:text-[#D62018] transition-colors cursor-pointer"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
                     </div>
                   </div>
                 ))}

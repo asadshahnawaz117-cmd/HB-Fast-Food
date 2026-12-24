@@ -191,3 +191,33 @@ export async function recordCloudVisit(entry: {
     return false;
   }
 }
+
+export async function deleteCloudSignIn(id: string): Promise<boolean> {
+  if (!isSupabaseConfigured || !supabase) return false;
+  try {
+    const { error } = await supabase.from('customer_signins').delete().eq('id', id);
+    return !error;
+  } catch {
+    return false;
+  }
+}
+
+export async function clearAllCloudSignIns(): Promise<boolean> {
+  if (!isSupabaseConfigured || !supabase) return false;
+  try {
+    const { error } = await supabase.from('customer_signins').delete().not('id', 'is', null);
+    return !error;
+  } catch {
+    return false;
+  }
+}
+
+export async function clearAllCloudVisits(): Promise<boolean> {
+  if (!isSupabaseConfigured || !supabase) return false;
+  try {
+    const { error } = await supabase.from('site_visits').delete().not('id', 'is', null);
+    return !error;
+  } catch {
+    return false;
+  }
+}

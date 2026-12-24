@@ -28,12 +28,17 @@ import { OrderOnlinePage } from './pages/OrderOnlinePage';
 import { AuthPage } from './pages/AuthPage';
 import { CustomerPage } from './pages/CustomerPage';
 import {
+  clearAllCloudSignIns,
+  clearAllCloudVisits,
+  deleteCloudSignIn,
   fetchCloudSignIns,
   fetchCloudVisits,
   recordCloudSignIn,
   recordCloudVisit,
 } from './services/customerActivity';
 import {
+  deleteCloudMessage,
+  deleteCloudOrder,
   fetchCloudMessages,
   fetchCloudOrders,
   saveCloudMessage,
@@ -207,16 +212,16 @@ export default function App() {
         setCloudNeedsSql(false);
       }
 
-      if (signInsRes.ok && signInsRes.data.length > 0) {
+      if (signInsRes.ok) {
         setCustomers(signInsRes.data);
       }
-      if (visitsRes.ok && visitsRes.data.length > 0) {
+      if (visitsRes.ok) {
         setVisits(visitsRes.data);
       }
-      if (ordersRes.ok && ordersRes.data.length > 0) {
+      if (ordersRes.ok) {
         setOrders(ordersRes.data);
       }
-      if (messagesRes.ok && messagesRes.data.length > 0) {
+      if (messagesRes.ok) {
         setMessages(messagesRes.data);
       }
     } finally {
@@ -361,6 +366,12 @@ export default function App() {
     showToast(`Order #${id} updated to ${status}`);
   };
 
+  const handleDeleteOrder = (id: string) => {
+    setOrders((prev) => prev.filter((o) => o.id !== id));
+    void deleteCloudOrder(id);
+    showToast(`Order #${id} deleted`);
+  };
+
   const handleSendMessage = (msg: Omit<ContactMessage, 'id' | 'date'>) => {
     const record: ContactMessage = {
       ...msg,
@@ -370,6 +381,30 @@ export default function App() {
     setMessages((prev) => [record, ...prev]);
     void saveCloudMessage(record);
     showToast('Message sent to HB Fast Food & Ice Bar');
+  };
+
+  const handleDeleteMessage = (id: string) => {
+    setMessages((prev) => prev.filter((m) => m.id !== id));
+    void deleteCloudMessage(id);
+    showToast('Message deleted');
+  };
+
+  const handleDeleteSignIn = (id: string) => {
+    setCustomers((prev) => prev.filter((c) => c.id !== id));
+    void deleteCloudSignIn(id);
+    showToast('Sign-in record deleted');
+  };
+
+  const handleClearCustomers = () => {
+    setCustomers([]);
+    void clearAllCloudSignIns();
+    showToast('All sign-in records cleared');
+  };
+
+  const handleClearVisits = () => {
+    setVisits([]);
+    void clearAllCloudVisits();
+    showToast('All visit records cleared');
   };
 
   const handleLogin = (profile: UserProfile) => {
@@ -486,6 +521,7 @@ export default function App() {
             customers={customers}
             visits={visits}
             orders={orders}
+            messages={messages}
             ordersCount={orders.length}
             cloudNeedsSql={cloudNeedsSql || storeNeedsSql}
             cloudSyncing={cloudSyncing}
@@ -494,8 +530,11 @@ export default function App() {
               void refreshStore();
             }}
             onUpdateOrderStatus={handleUpdateOrderStatus}
-            onClearCustomers={() => setCustomers([])}
-            onClearVisits={() => setVisits([])}
+            onDeleteOrder={handleDeleteOrder}
+            onDeleteMessage={handleDeleteMessage}
+            onDeleteSignIn={handleDeleteSignIn}
+            onClearCustomers={handleClearCustomers}
+            onClearVisits={handleClearVisits}
             onNavigate={navigate}
             onShowToast={showToast}
           />

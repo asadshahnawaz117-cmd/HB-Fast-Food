@@ -437,19 +437,80 @@ export async function saveCloudMessage(msg: ContactMessage): Promise<boolean> {
   }
 }
 
+export async function deleteCloudMessage(id: string): Promise<boolean> {
+  if (!isSupabaseConfigured || !supabase) return false;
+  try {
+    const { error } = await supabase.from('contact_messages').delete().eq('id', id);
+    return !error;
+  } catch {
+    return false;
+  }
+}
+
+export async function deleteCloudOrder(id: string): Promise<boolean> {
+  if (!isSupabaseConfigured || !supabase) return false;
+  try {
+    const { error } = await supabase.from('orders').delete().eq('id', id);
+    return !error;
+  } catch {
+    return false;
+  }
+}
+
+export async function seedCloudMenuItems(items: MenuItem[]): Promise<boolean> {
+  if (!isSupabaseConfigured || !supabase || items.length === 0) return false;
+  try {
+    const rows = items.map((item) => ({
+      id: item.id,
+      name: item.name.trim(),
+      category: item.category,
+      price: Number(item.price),
+      original_price: item.originalPrice ?? null,
+      rating: Number(item.rating),
+      reviews: Math.round(item.reviews),
+      description: item.description.trim(),
+      image: item.image.trim(),
+      image_position: item.imagePosition ?? null,
+      prep_time: item.prepTime.trim(),
+      calories: item.calories.trim(),
+      is_signature: Boolean(item.isSignature),
+      badge: item.badge?.trim() || null,
+      updated_at: new Date().toISOString(),
+    }));
+    const { error } = await supabase
+      .from('menu_items')
+      .upsert(rows, { onConflict: 'id', ignoreDuplicates: true });
+    return !error;
+  } catch {
+    return false;
+  }
+}
+
+let channelCounter = 0;
+
 export function subscribeToStoreChanges(onChange: () => void): () => void {
   if (!isSupabaseConfigured || !supabase) return () => {};
-  const channel = supabase
-    .channel('hb-live-backend-sync')
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'menu_items' }, onChange)
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'store_settings' }, onChange)
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, onChange)
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'customer_signins' }, onChange)
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'site_visits' }, onChange)
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'contact_messages' }, onChange)
-    .subscribe();
+  try {
+    channelCounter += 1;
+    const channelName = `hb-live-backend-sync-${channelCounter}-${Date.now()}`;
+    const channel = supabase
+      .channel(channelName)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'menu_items' }, onChange)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'store_settings' }, onChange)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, onChange)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'customer_signins' }, onChange)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'site_visits' }, onChange)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'contact_messages' }, onChange)
+      .subscribe();
 
-  return () => {
-    void supabase?.removeChannel(channel);
-  };
+    return () => {
+      try {
+        void supabase?.removeChannel(channel);
+      } catch {
+        // Ignore teardown errors
+      }
+    };
+  } catch {
+    return () => {};
+  }
 }

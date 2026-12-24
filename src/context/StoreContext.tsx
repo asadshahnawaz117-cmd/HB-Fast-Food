@@ -7,6 +7,7 @@ import {
   fetchCloudShopSettings,
   saveCloudMenuItem,
   saveCloudShopSettings,
+  seedCloudMenuItems,
   subscribeToStoreChanges,
   toShopSettings,
 } from '../services/supabaseStore';
@@ -28,6 +29,7 @@ interface StoreContextValue {
   refreshStore: () => Promise<void>;
   upsertMenuItem: (item: MenuItem) => Promise<boolean>;
   removeMenuItem: (id: string) => Promise<boolean>;
+  seedDefaultMenu: () => Promise<boolean>;
   updateShopSettings: (next: Omit<ShopSettings, 'phoneHref' | 'emailHref'>) => Promise<boolean>;
 }
 
@@ -107,6 +109,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     return removed;
   }, []);
 
+  const seedDefaultMenu = useCallback(async (): Promise<boolean> => {
+    const ok = await seedCloudMenuItems(MENU_ITEMS);
+    if (ok) {
+      await refreshStore();
+    }
+    return ok;
+  }, [refreshStore]);
+
   const updateShopSettings = useCallback(
     async (nextRaw: Omit<ShopSettings, 'phoneHref' | 'emailHref'>): Promise<boolean> => {
       const next = toShopSettings(nextRaw);
@@ -129,6 +139,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         refreshStore,
         upsertMenuItem,
         removeMenuItem,
+        seedDefaultMenu,
         updateShopSettings,
       }}
     >
@@ -149,6 +160,7 @@ export function useStore(): StoreContextValue {
       refreshStore: async () => {},
       upsertMenuItem: async () => false,
       removeMenuItem: async () => false,
+      seedDefaultMenu: async () => false,
       updateShopSettings: async () => false,
     };
   }
