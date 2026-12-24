@@ -10,11 +10,12 @@ import {
   User,
   Volume2,
 } from 'lucide-react';
-import { ASSETS, SHOP_CONTACT } from '../data/storeData';
+import { ASSETS } from '../data/storeData';
 import type { OrderRecord, PageRoute, UserProfile } from '../types';
+import { useStore } from '../context/StoreContext';
 import { BrandLogo } from '../components/BrandLogo';
 import { SafeImage } from '../components/SafeImage';
-import { speakUrduHelp } from '../utils/voiceSearch';
+import { speakSignInInstructions, speakUrduHelp } from '../utils/voiceSearch';
 
 interface AuthPageProps {
   user: UserProfile | null;
@@ -32,6 +33,7 @@ function speakSignInMessage(name: string) {
 }
 
 export function AuthPage({ user, onLogin, onLogout, orders, onNavigate }: AuthPageProps) {
+  const { shopSettings } = useStore();
   const [lampOn, setLampOn] = useState<boolean>(() => Boolean(user));
   const [isPulling, setIsPulling] = useState(false);
   const [pullOffset, setPullOffset] = useState(0);
@@ -375,6 +377,14 @@ export function AuthPage({ user, onLogin, onLogout, orders, onNavigate }: AuthPa
                   <p className="mt-1.5 text-xs text-[#C7B7A5]">
                     Sirf apna Name aur Email likh kar sign in karein
                   </p>
+                  <button
+                    type="button"
+                    onClick={speakSignInInstructions}
+                    className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-[#FFC107]/40 bg-[#FFC107]/10 px-3.5 py-1 text-[11px] font-bold text-[#FFC107] hover:bg-[#FFC107]/20 transition-colors cursor-pointer"
+                  >
+                    <Volume2 className="h-3.5 w-3.5" />
+                    Rehnumai Sunain
+                  </button>
                 </div>
 
                 <form onSubmit={handleSubmit} className="space-y-4">
@@ -429,13 +439,13 @@ export function AuthPage({ user, onLogin, onLogout, orders, onNavigate }: AuthPa
 
         {/* Compact Contact & Delivery Hours Strip on Sign In page */}
         <div className="lg:col-span-12 mt-4 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 rounded-2xl border border-[#FFC107]/20 bg-[#120C07]/75 px-5 py-3 text-xs text-[#D6C7B6]">
-          <a href={SHOP_CONTACT.phoneHref} className="inline-flex items-center gap-1.5 hover:text-[#FFC107] transition-colors">
+          <a href={shopSettings.phoneHref} className="inline-flex items-center gap-1.5 hover:text-[#FFC107] transition-colors">
             <Phone className="h-3.5 w-3.5 text-[#FFC107]" />
-            <span className="tabular-nums font-semibold">{SHOP_CONTACT.phoneDisplay}</span>
+            <span className="tabular-nums font-semibold">{shopSettings.phoneDisplay}</span>
           </a>
-          <a href={SHOP_CONTACT.emailHref} className="inline-flex items-center gap-1.5 hover:text-[#FFC107] transition-colors">
+          <a href={shopSettings.emailHref} className="inline-flex items-center gap-1.5 hover:text-[#FFC107] transition-colors">
             <Mail className="h-3.5 w-3.5 text-[#FFC107]" />
-            <span className="font-semibold">{SHOP_CONTACT.email}</span>
+            <span className="font-semibold">{shopSettings.email}</span>
           </a>
           <button
             type="button"
@@ -443,7 +453,7 @@ export function AuthPage({ user, onLogin, onLogout, orders, onNavigate }: AuthPa
             className="inline-flex items-center gap-1.5 hover:text-[#FFC107] transition-colors cursor-pointer"
           >
             <Clock className="h-3.5 w-3.5 text-[#FFC107]" />
-            <span>{SHOP_CONTACT.hoursSummary}</span>
+            <span>{shopSettings.hoursSummary}</span>
           </button>
         </div>
       </div>

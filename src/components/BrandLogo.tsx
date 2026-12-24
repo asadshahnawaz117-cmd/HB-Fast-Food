@@ -4,11 +4,17 @@ interface BrandLogoProps {
   size?: 'sm' | 'md' | 'lg';
   className?: string;
   showText?: boolean;
+  compactMobile?: boolean;
 }
 
 export const HB_LOGO_GIF = '/assets/aistudio/HB_Foods_Golden_Logo_Reveal_25a138a1.gif';
 
-export function BrandLogo({ size = 'md', className = '', showText = true }: BrandLogoProps) {
+export function BrandLogo({
+  size = 'md',
+  className = '',
+  showText = true,
+  compactMobile = false,
+}: BrandLogoProps) {
   const [imgFailed, setImgFailed] = useState(false);
 
   if (size === 'lg') {
@@ -37,10 +43,10 @@ export function BrandLogo({ size = 'md', className = '', showText = true }: Bran
     );
   }
 
-  const circleClass = size === 'sm' ? 'h-9 w-9' : 'h-10 w-10';
+  const circleClass = size === 'sm' ? 'h-9 w-9' : 'h-9 w-9 sm:h-10 sm:w-10';
 
   return (
-    <div className={`inline-flex items-center gap-2 shrink-0 select-none ${className}`}>
+    <div className={`inline-flex min-w-0 items-center gap-2 select-none ${className}`}>
       <div
         className={`${circleClass} overflow-hidden rounded-full border border-[#FFC107]/85 bg-black shadow-[0_0_12px_rgba(255,193,7,0.38)] shrink-0`}
       >
@@ -58,8 +64,15 @@ export function BrandLogo({ size = 'md', className = '', showText = true }: Bran
         )}
       </div>
       {showText && (
-        <span className="font-display italic font-extrabold tracking-tight text-[#FFC107] whitespace-nowrap leading-none text-xs sm:text-[15px] xl:text-[17px] max-w-[118px] sm:max-w-none truncate">
-          HB Fast Food &amp; Ice Bar
+        <span
+          className={`font-display italic font-extrabold tracking-tight text-[#FFC107] whitespace-nowrap leading-none truncate ${
+            compactMobile
+              ? 'text-[13px] sm:text-[15px] xl:text-[17px]'
+              : 'text-sm sm:text-[15px] xl:text-[17px]'
+          }`}
+        >
+          <span className="sm:hidden">HB Fast Food</span>
+          <span className="hidden sm:inline">HB Fast Food &amp; Ice Bar</span>
         </span>
       )}
     </div>

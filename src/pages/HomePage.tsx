@@ -1,13 +1,15 @@
 import { useMemo, useState } from 'react';
 import { ArrowRight, Leaf, ShieldCheck, ShoppingBag, Truck, UtensilsCrossed } from 'lucide-react';
-import { ASSETS, HOME_CATEGORIES, MENU_ITEMS, SHOP_GALLERY } from '../data/storeData';
+import { ASSETS, HOME_CATEGORIES, SHOP_GALLERY } from '../data/storeData';
 import type { MenuCategory, MenuItem, PageRoute } from '../types';
+import { useStore } from '../context/StoreContext';
 import { ProductCard } from '../components/ProductCard';
 import { SafeImage } from '../components/SafeImage';
 import { ScrollReveal } from '../components/ScrollReveal';
 import { FoodMarquee } from '../components/FoodMarquee';
 import { Ambient3DBackdrop } from '../components/Ambient3DBackdrop';
 import { Hero3DStage } from '../components/Hero3DStage';
+import { speakSignInInstructions } from '../utils/voiceSearch';
 
 interface HomePageProps {
   onNavigate: (page: PageRoute, category?: MenuCategory) => void;
@@ -51,14 +53,15 @@ export function HomePage({
   onToggleFavorite,
   onOpenDetail,
 }: HomePageProps) {
+  const { menuItems } = useStore();
   const [selectedCategory, setSelectedCategory] = useState<Exclude<MenuCategory, 'Combos'>>('All Items');
 
   const visibleItems = useMemo(() => {
     if (selectedCategory === 'All Items') {
-      return MENU_ITEMS.filter((m) => m.isSignature);
+      return menuItems.filter((m) => m.isSignature);
     }
-    return MENU_ITEMS.filter((m) => m.category === selectedCategory);
-  }, [selectedCategory]);
+    return menuItems.filter((m) => m.category === selectedCategory);
+  }, [menuItems, selectedCategory]);
 
   return (
     <div className="bg-[#FAF5EE]">
@@ -84,7 +87,7 @@ export function HomePage({
               <p className="animate-hero-rise hero-delay-1 font-display italic text-2xl sm:text-3xl text-[#FAF5EE] font-semibold tracking-tight">
                 Welcome to
               </p>
-              <h1 className="animate-hero-rise hero-delay-2 font-display italic text-4xl sm:text-5xl lg:text-6xl font-extrabold text-gold-shimmer leading-[1.06] tracking-tight drop-shadow-[0_4px_18px_rgba(0,0,0,0.65)] text-balance">
+              <h1 className="animate-hero-rise hero-delay-2 font-display italic text-[34px] sm:text-5xl lg:text-6xl font-extrabold text-gold-shimmer leading-[1.08] tracking-tight drop-shadow-[0_4px_18px_rgba(0,0,0,0.65)] text-balance">
                 HB Fast Food &amp; Ice Bar
               </h1>
               <p className="animate-hero-rise hero-delay-3 mt-3 text-sm sm:text-base text-[#E8D9C5] max-w-lg leading-relaxed">
@@ -273,7 +276,7 @@ export function HomePage({
           </h2>
         </ScrollReveal>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5 items-stretch">
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3.5 items-stretch">
           {(
             [
               { route: 'menu', title: 'Menu', desc: 'Burgers, Shawarma, BBQ & Shakes', img: ASSETS.shawarmaLoaded },
@@ -284,12 +287,16 @@ export function HomePage({
               { route: 'contact', title: 'Contact', desc: '03044930444 & daily routine', img: ASSETS.shopSign },
               { route: 'order', title: 'Order Online', desc: 'Fast checkout & delivery', img: ASSETS.bbqTikkaGrill },
               { route: 'login', title: 'Sign In', desc: 'Pull-string lamp & account', img: ASSETS.mangoShake },
+              { route: 'customer', title: 'Customer', desc: 'See sign-ins & visits', img: ASSETS.shopFront },
             ] as { route: PageRoute; title: string; desc: string; img: string }[]
           ).map((page, idx) => (
             <ScrollReveal key={page.route} delayMs={idx * 45} className="h-full">
               <button
                 type="button"
-                onClick={() => onNavigate(page.route)}
+                onClick={() => {
+                  if (page.route === 'login') speakSignInInstructions();
+                  onNavigate(page.route);
+                }}
                 className="group flex h-full w-full flex-col overflow-hidden rounded-2xl border border-[#E7DAC6] bg-white text-left shadow-sm hover:border-[#FFC107] hover:shadow-lg hover:-translate-y-0.5 transition-all cursor-pointer"
               >
                 <div className="relative h-28 w-full shrink-0 overflow-hidden bg-[#1A120A]">

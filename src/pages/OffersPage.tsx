@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { ArrowRight, Check, Copy, Heart, ShoppingBag } from 'lucide-react';
-import { ASSETS, MENU_ITEMS, OFFER_PROMOS } from '../data/storeData';
+import { ASSETS, OFFER_PROMOS } from '../data/storeData';
 import type { MenuItem, PageRoute } from '../types';
+import { useStore } from '../context/StoreContext';
 import { SafeImage } from '../components/SafeImage';
 
 interface OffersPageProps {
@@ -19,6 +20,7 @@ export function OffersPage({
   onToggleFavorite,
   onNavigate,
 }: OffersPageProps) {
+  const { menuItems } = useStore();
   const [copiedCode, setCopiedCode] = useState('');
 
   const handleCopyCode = (code: string) => {
@@ -29,7 +31,7 @@ export function OffersPage({
   };
 
   const handleGrabOffer = (linkedMenuId: string, code: string) => {
-    const found = MENU_ITEMS.find((m) => m.id === linkedMenuId);
+    const found = menuItems.find((m) => m.id === linkedMenuId);
     if (found) onAddToCart(found);
     onApplyPromo(code);
     onNavigate('order');

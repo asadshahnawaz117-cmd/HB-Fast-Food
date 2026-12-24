@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { ArrowRight, CheckCircle2, ChevronUp, Clock, Mail, MapPin, Phone } from 'lucide-react';
-import { ASSETS, DELIVERY_HOURS, SHOP_CONTACT } from '../data/storeData';
+import { ASSETS, DELIVERY_HOURS } from '../data/storeData';
 import type { ContactMessage } from '../types';
+import { useStore } from '../context/StoreContext';
 import { SafeImage } from '../components/SafeImage';
 
 interface ContactPageProps {
@@ -10,6 +11,7 @@ interface ContactPageProps {
 }
 
 export function ContactPage({ messages, onSendMessage }: ContactPageProps) {
+  const { shopSettings } = useStore();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [message, setMessage] = useState('');
@@ -87,23 +89,23 @@ export function ContactPage({ messages, onSendMessage }: ContactPageProps) {
                   Our Contact Info
                 </h2>
 
-                <a href={SHOP_CONTACT.phoneHref} className="flex items-center gap-3 group">
+                <a href={shopSettings.phoneHref} className="flex items-center gap-3 group">
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FFC107]/15 text-[#FFC107] group-hover:bg-[#FFC107] group-hover:text-[#1A120A] transition-colors">
                     <Phone className="h-4 w-4" />
                   </span>
                   <div>
                     <p className="text-[11px] text-[#B8A692]">Phone / Free Home Delivery</p>
-                    <p className="text-sm font-bold text-white tabular-nums">{SHOP_CONTACT.phoneDisplay}</p>
+                    <p className="text-sm font-bold text-white tabular-nums">{shopSettings.phoneDisplay}</p>
                   </div>
                 </a>
 
-                <a href={SHOP_CONTACT.emailHref} className="flex items-center gap-3 group">
+                <a href={shopSettings.emailHref} className="flex items-center gap-3 group">
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FFC107]/15 text-[#FFC107] group-hover:bg-[#FFC107] group-hover:text-[#1A120A] transition-colors">
                     <Mail className="h-4 w-4" />
                   </span>
                   <div className="min-w-0">
                     <p className="text-[11px] text-[#B8A692]">Email</p>
-                    <p className="text-sm font-bold text-white truncate">{SHOP_CONTACT.email}</p>
+                    <p className="text-sm font-bold text-white truncate">{shopSettings.email}</p>
                   </div>
                 </a>
 
@@ -113,7 +115,7 @@ export function ContactPage({ messages, onSendMessage }: ContactPageProps) {
                   </span>
                   <div>
                     <p className="text-[11px] text-[#B8A692]">Location</p>
-                    <p className="text-sm font-bold text-white">{SHOP_CONTACT.location}</p>
+                    <p className="text-sm font-bold text-white">{shopSettings.location}</p>
                   </div>
                 </div>
 
@@ -123,7 +125,7 @@ export function ContactPage({ messages, onSendMessage }: ContactPageProps) {
                   </span>
                   <div>
                     <p className="text-[11px] text-[#B8A692]">Delivery Hours</p>
-                    <p className="text-xs font-bold text-white">{SHOP_CONTACT.hoursSummary}</p>
+                    <p className="text-xs font-bold text-white">{shopSettings.hoursSummary}</p>
                   </div>
                 </div>
               </div>

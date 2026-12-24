@@ -7,7 +7,8 @@ export type PageRoute =
   | 'blog'
   | 'contact'
   | 'order'
-  | 'login';
+  | 'login'
+  | 'customer';
 
 export type MenuCategory =
   | 'All Items'
@@ -98,4 +99,29 @@ export interface ContactMessage {
   email: string;
   message: string;
   date: string;
+}
+
+export interface CustomerSignInRecord {
+  id: string;
+  name: string;
+  email: string;
+  signedInAt: string;
+  device: 'Mobile' | 'Computer';
+}
+
+export interface SiteVisitRecord {
+  id: string;
+  page: string;
+  visitedAt: string;
+  device: 'Mobile' | 'Computer';
+}
+
+export interface ShopSettings {
+  phoneDisplay: string;
+  phoneHref: string;
+  email: string;
+  emailHref: string;
+  location: string;
+  hoursSummary: string;
+  announcement: string;
 }

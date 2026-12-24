@@ -1,15 +1,17 @@
 import { useState } from 'react';
 import { ArrowRight, Check, Mail, MapPin, Phone } from 'lucide-react';
-import { SHOP_CONTACT } from '../data/storeData';
 import type { PageRoute } from '../types';
+import { useStore } from '../context/StoreContext';
 import { BrandLogo } from './BrandLogo';
 import { InstallAppButton } from './InstallAppButton';
+import { speakSignInInstructions } from '../utils/voiceSearch';
 
 interface FooterProps {
   onNavigate: (page: PageRoute) => void;
 }
 
 export function Footer({ onNavigate }: FooterProps) {
+  const { shopSettings } = useStore();
   const [email, setEmail] = useState('');
   const [subscribed, setSubscribed] = useState(false);
 
@@ -83,13 +85,17 @@ export function Footer({ onNavigate }: FooterProps) {
                   ['about', 'About Us'],
                   ['blog', 'Food Blog'],
                   ['contact', 'Contact Us'],
+                  ['customer', 'Customer'],
                   ['login', 'Sign In'],
                 ] as [PageRoute, string][]
               ).map(([route, label]) => (
                 <li key={route}>
                   <button
                     type="button"
-                    onClick={() => onNavigate(route)}
+                    onClick={() => {
+                      if (route === 'login') speakSignInInstructions();
+                      onNavigate(route);
+                    }}
                     className="hover:text-[#FFC107] transition-colors cursor-pointer"
                   >
                     {label}
@@ -99,17 +105,17 @@ export function Footer({ onNavigate }: FooterProps) {
             </ul>
 
             <div className="mt-5 space-y-2 text-xs text-[#C7B7A5]">
-              <a href={SHOP_CONTACT.phoneHref} className="flex items-center gap-2 hover:text-[#FFC107] transition-colors">
+              <a href={shopSettings.phoneHref} className="flex items-center gap-2 hover:text-[#FFC107] transition-colors">
                 <Phone className="h-3.5 w-3.5 text-[#FFC107] shrink-0" />
-                <span className="tabular-nums">{SHOP_CONTACT.phoneDisplay}</span>
+                <span className="tabular-nums">{shopSettings.phoneDisplay}</span>
               </a>
-              <a href={SHOP_CONTACT.emailHref} className="flex items-center gap-2 hover:text-[#FFC107] transition-colors">
+              <a href={shopSettings.emailHref} className="flex items-center gap-2 hover:text-[#FFC107] transition-colors">
                 <Mail className="h-3.5 w-3.5 text-[#FFC107] shrink-0" />
-                <span className="truncate">{SHOP_CONTACT.email}</span>
+                <span className="truncate">{shopSettings.email}</span>
               </a>
               <p className="flex items-center gap-2">
                 <MapPin className="h-3.5 w-3.5 text-[#FFC107] shrink-0" />
-                <span>{SHOP_CONTACT.location}</span>
+                <span>{shopSettings.location}</span>
               </p>
             </div>
           </div>
@@ -149,7 +155,7 @@ export function Footer({ onNavigate }: FooterProps) {
 
             <div className="mt-5 text-xs text-[#C7B7A5] space-y-1">
               <p className="font-semibold text-[#FAF5EE]">Delivery Hours</p>
-              <p>{SHOP_CONTACT.hoursSummary}</p>
+              <p>{shopSettings.hoursSummary}</p>
             </div>
           </div>
         </div>

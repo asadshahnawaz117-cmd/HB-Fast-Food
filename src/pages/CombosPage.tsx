@@ -1,6 +1,7 @@
 import { ArrowRight, Check, ShoppingBag, Star } from 'lucide-react';
-import { ASSETS, MENU_ITEMS } from '../data/storeData';
+import { ASSETS } from '../data/storeData';
 import type { MenuItem, PageRoute } from '../types';
+import { useStore } from '../context/StoreContext';
 import { SafeImage } from '../components/SafeImage';
 
 interface CombosPageProps {
@@ -10,7 +11,8 @@ interface CombosPageProps {
 }
 
 export function CombosPage({ onAddToCart, onNavigate, onOpenDetail }: CombosPageProps) {
-  const combos = MENU_ITEMS.filter((item) => item.category === 'Combos');
+  const { menuItems } = useStore();
+  const combos = menuItems.filter((item) => item.category === 'Combos');
 
   return (
     <div className="bg-[#FAF5EE] min-h-[75vh]">

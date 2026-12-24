@@ -2,17 +2,38 @@ import { useRef, useState } from 'react';
 import {
   ArrowRight,
   Banknote,
-  CheckCircle2,
   CreditCard,
   Minus,
   Plus,
+  Printer,
   ShoppingCart,
   Trash2,
 } from 'lucide-react';
-import { ASSETS, MENU_ITEMS } from '../data/storeData';
+import { ASSETS } from '../data/storeData';
 import type { CartItem, MenuItem, OrderRecord, PageRoute, UserProfile } from '../types';
+import { useStore } from '../context/StoreContext';
 import { computeCartTotals } from '../components/CartDrawer';
+import { OrderTrackerPrinter } from '../components/OrderTrackerPrinter';
 import { SafeImage } from '../components/SafeImage';
+
+const SAMPLE_PREVIEW_ORDER: OrderRecord = {
+  id: 'HB-3401',
+  date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+  items: [
+    { name: 'Classic Cheese Burger', quantity: 1, price: 5.99 },
+    { name: 'Special Chicken Shawarma', quantity: 2, price: 3.49 },
+    { name: 'Mango Ice Cream Shake', quantity: 1, price: 3.49 },
+  ],
+  subtotal: 16.46,
+  discount: 0,
+  deliveryFee: 0,
+  total: 16.46,
+  paymentMethod: 'COD',
+  address: 'Main Road, Faisalabad',
+  phone: '03044930444',
+  customerName: 'Guest Customer',
+  status: 'Confirmed',
+};
 
 interface OrderOnlinePageProps {
   cart: CartItem[];
@@ -48,6 +69,7 @@ export function OrderOnlinePage({
   user,
   onNavigate,
 }: OrderOnlinePageProps) {
+  const { menuItems } = useStore();
   const checkoutRef = useRef<HTMLElement>(null);
   const [customerName, setCustomerName] = useState(user?.name || '');
   const [phone, setPhone] = useState(user?.phone || '+92 ');
@@ -56,7 +78,7 @@ export function OrderOnlinePage({
   const [confirmedOrder, setConfirmedOrder] = useState<OrderRecord | null>(null);
 
   const { subtotal, discount, deliveryFee, total, validCode } = computeCartTotals(cart, promoCode);
-  const quickSuggestions = MENU_ITEMS.filter((i) => i.isSignature).slice(0, 4);
+  const quickSuggestions = menuItems.filter((i) => i.isSignature).slice(0, 4);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -102,6 +124,17 @@ export function OrderOnlinePage({
                   className="inline-flex items-center gap-2 rounded-full border border-white/25 px-6 py-3 text-sm font-bold text-[#FAF5EE] hover:border-[#FFC107] hover:text-[#FFC107] transition-colors cursor-pointer"
                 >
                   Browse Menu
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setConfirmedOrder(orders[0] ?? SAMPLE_PREVIEW_ORDER);
+                    window.setTimeout(() => checkoutRef.current?.scrollIntoView({ behavior: 'smooth' }), 60);
+                  }}
+                  className="inline-flex items-center gap-2 rounded-full border border-[#FFC107]/50 bg-[#1B130B] px-6 py-3 text-sm font-bold text-[#FFC107] hover:bg-[#FFC107] hover:text-[#1A120A] transition-colors cursor-pointer"
+                >
+                  <Printer className="h-4 w-4" />
+                  Print Receipt
                 </button>
               </div>
             </div>
@@ -155,55 +188,18 @@ export function OrderOnlinePage({
       {/* Live Checkout Section */}
       <section ref={checkoutRef} className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
         {confirmedOrder ? (
-          <div className="mx-auto max-w-2xl rounded-3xl bg-white border border-[#E7DAC6] p-8 sm:p-10 shadow-xl text-center">
-            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-[#DCFCE7] text-[#15803D]">
-              <CheckCircle2 className="h-9 w-9" />
-            </div>
-            <h2 className="font-display text-3xl font-extrabold text-[#1A120A]">
-              Order #{confirmedOrder.id} Confirmed!
-            </h2>
-            <p className="mt-2 text-sm text-[#6B5C4D]">
-              Thank you, <strong>{confirmedOrder.customerName}</strong>. Our kitchen is preparing your food now — estimated delivery in 25–30 minutes to <strong>{confirmedOrder.address}</strong>.
-            </p>
-
-            <div className="mt-6 rounded-2xl bg-[#FAF5EE] border border-[#E7DAC6] p-5 text-left text-sm space-y-2">
-              {confirmedOrder.items.map((it, idx) => (
-                <div key={idx} className="flex justify-between">
-                  <span className="text-[#4A3B2D]">
-                    {it.quantity}× {it.name}
-                  </span>
-                  <span className="font-bold tabular-nums">${(it.price * it.quantity).toFixed(2)}</span>
-                </div>
-              ))}
-              <div className="border-t border-[#E0D2BC] pt-2 flex justify-between font-extrabold text-base text-[#1A120A]">
-                <span>Total ({confirmedOrder.paymentMethod})</span>
-                <span className="tabular-nums">${confirmedOrder.total.toFixed(2)}</span>
-              </div>
-            </div>
-
-            <div className="mt-7 flex flex-wrap justify-center gap-3">
-              <button
-                type="button"
-                onClick={() => {
-                  setConfirmedOrder(null);
-                  onNavigate('menu');
-                }}
-                className="rounded-full bg-[#FFC107] px-6 py-3 text-sm font-extrabold text-[#1A120A] hover:bg-[#F5B000] cursor-pointer"
-              >
-                Order More Food
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setConfirmedOrder(null);
-                  onNavigate('home');
-                }}
-                className="rounded-full border border-[#D7C7B0] px-6 py-3 text-sm font-bold text-[#1A120A] hover:bg-[#F2E9DB] cursor-pointer"
-              >
-                Back to Home
-              </button>
-            </div>
-          </div>
+          <OrderTrackerPrinter
+            initialOrder={confirmedOrder}
+            allOrders={orders}
+            onOrderMore={() => {
+              setConfirmedOrder(null);
+              onNavigate('menu');
+            }}
+            onBackHome={() => {
+              setConfirmedOrder(null);
+              onNavigate('home');
+            }}
+          />
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             {/* Left: Cart review + quick add */}
@@ -460,6 +456,17 @@ export function OrderOnlinePage({
                   <p className="mt-2 font-extrabold text-[#1A120A] tabular-nums">
                     ${ord.total.toFixed(2)} · {ord.paymentMethod}
                   </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setConfirmedOrder(ord);
+                      window.setTimeout(() => checkoutRef.current?.scrollIntoView({ behavior: 'smooth' }), 60);
+                    }}
+                    className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-[#0C0805] py-2 text-xs font-extrabold text-[#FFC107] hover:bg-[#23180E] transition-colors cursor-pointer"
+                  >
+                    <Printer className="h-3.5 w-3.5" />
+                    Track &amp; Print Receipt
+                  </button>
                 </div>
               ))}
             </div>

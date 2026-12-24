@@ -5,55 +5,129 @@ interface BeforeInstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }>;
 }
 
+type Listener = () => void;
+
+let globalDeferredPrompt: BeforeInstallPromptEvent | null = null;
+let globalInstalled = false;
+let initialized = false;
+const listeners = new Set<Listener>();
+
+function notify() {
+  listeners.forEach((fn) => fn());
+}
+
+function checkIsInstalled(): boolean {
+  if (typeof window === 'undefined') return false;
+  const standaloneMedia =
+    window.matchMedia('(display-mode: standalone)').matches ||
+    window.matchMedia('(display-mode: window-controls-overlay)').matches;
+  const iosStandalone = (window.navigator as unknown as { standalone?: boolean }).standalone === true;
+  return standaloneMedia || iosStandalone;
+}
+
+/**
+ * Call once at app boot (before React renders) so Chromium's early
+ * `beforeinstallprompt` event is never missed.
+ */
+export function initPWAInstallListener() {
+  if (initialized || typeof window === 'undefined') return;
+  initialized = true;
+  globalInstalled = checkIsInstalled();
+
+  window.addEventListener('beforeinstallprompt', (e: Event) => {
+    e.preventDefault();
+    globalDeferredPrompt = e as BeforeInstallPromptEvent;
+    notify();
+  });
+
+  window.addEventListener('appinstalled', () => {
+    globalInstalled = true;
+    globalDeferredPrompt = null;
+    notify();
+  });
+
+  // React to switching display modes
+  const mq = window.matchMedia('(display-mode: standalone)');
+  if ('addEventListener' in mq) {
+    mq.addEventListener('change', (ev) => {
+      if (ev.matches) {
+        globalInstalled = true;
+        globalDeferredPrompt = null;
+        notify();
+      }
+    });
+  }
+}
+
+export function getStandaloneInstallUrl(): string {
+  if (typeof window === 'undefined') return '/?install=1';
+  return `${window.location.origin}/?install=1`;
+}
+
 export function usePWAInstall() {
-  const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
-  const [isInstalled, setIsInstalled] = useState(false);
-  const [isIOS, setIsIOS] = useState(false);
+  const [, setTick] = useState(0);
 
   useEffect(() => {
-    const isStandalone =
-      window.matchMedia('(display-mode: standalone)').matches ||
-      (window.navigator as unknown as { standalone?: boolean }).standalone === true;
-    setIsInstalled(isStandalone);
-
-    const ua = window.navigator.userAgent.toLowerCase();
-    setIsIOS(/iphone|ipad|ipod/.test(ua));
-
-    const onBeforeInstall = (e: Event) => {
-      e.preventDefault();
-      setDeferredPrompt(e as BeforeInstallPromptEvent);
-    };
-
-    const onAppInstalled = () => {
-      setIsInstalled(true);
-      setDeferredPrompt(null);
-    };
-
-    window.addEventListener('beforeinstallprompt', onBeforeInstall);
-    window.addEventListener('appinstalled', onAppInstalled);
-
+    initPWAInstallListener();
+    const bump = () => setTick((t) => t + 1);
+    listeners.add(bump);
+    // Sync immediately in case status changed before effect subscribed
+    const currentInstalled = checkIsInstalled();
+    if (currentInstalled !== globalInstalled) {
+      globalInstalled = currentInstalled;
+      bump();
+    }
     return () => {
-      window.removeEventListener('beforeinstallprompt', onBeforeInstall);
-      window.removeEventListener('appinstalled', onAppInstalled);
+      listeners.delete(bump);
     };
   }, []);
 
-  const install = async () => {
-    if (!deferredPrompt) return false;
-    await deferredPrompt.prompt();
-    const { outcome } = await deferredPrompt.userChoice;
-    if (outcome === 'accepted') {
-      setIsInstalled(true);
-      setDeferredPrompt(null);
-      return true;
+  const ua = typeof window !== 'undefined' ? window.navigator.userAgent.toLowerCase() : '';
+  const isIOS = /iphone|ipad|ipod/.test(ua);
+  const isAndroid = /android/.test(ua);
+  const isInIframe =
+    typeof window !== 'undefined'
+      ? (() => {
+          try {
+            return window.self !== window.top;
+          } catch {
+            return true;
+          }
+        })()
+      : false;
+
+  const wantsInstall =
+    typeof window !== 'undefined'
+      ? new URLSearchParams(window.location.search).get('install') === '1'
+      : false;
+
+  const install = async (): Promise<'accepted' | 'dismissed' | 'unavailable'> => {
+    const promptEvent = globalDeferredPrompt;
+    if (!promptEvent) return 'unavailable';
+    try {
+      await promptEvent.prompt();
+      const { outcome } = await promptEvent.userChoice;
+      globalDeferredPrompt = null;
+      if (outcome === 'accepted') {
+        globalInstalled = true;
+      }
+      notify();
+      return outcome;
+    } catch {
+      globalDeferredPrompt = null;
+      notify();
+      return 'unavailable';
     }
-    return false;
   };
 
   return {
-    isInstallable: Boolean(deferredPrompt),
-    isInstalled,
+    isInstallable: Boolean(globalDeferredPrompt),
+    isInstalled: globalInstalled,
     isIOS,
+    isAndroid,
+    isInIframe,
+    wantsInstall,
+    installUrl: getStandaloneInstallUrl(),
     install,
   };
 }

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Menu, Mic, MicOff, Moon, Search, ShoppingCart, Sun, User, X } from 'lucide-react';
-import { MENU_ITEMS } from '../data/storeData';
 import type { MenuCategory, MenuItem, PageRoute, UserProfile } from '../types';
+import { useStore } from '../context/StoreContext';
 import { BrandLogo } from './BrandLogo';
 import { InstallAppButton } from './InstallAppButton';
 import { SafeImage } from './SafeImage';
@@ -10,6 +10,7 @@ import {
   createSpeechRecognition,
   resolveVoiceCommand,
   speakAssistantGreeting,
+  speakSignInInstructions,
   speakTypedSearch,
   speakUrduHelp,
 } from '../utils/voiceSearch';
@@ -36,6 +37,7 @@ const NAV_LINKS: { id: PageRoute; label: string }[] = [
   { id: 'about', label: 'About Us' },
   { id: 'blog', label: 'Blog' },
   { id: 'contact', label: 'Contact' },
+  { id: 'customer', label: 'Customer' },
 ];
 
 const POPULAR_SEARCHES = [
@@ -62,6 +64,7 @@ export function Header({
   theme,
   onToggleTheme,
 }: HeaderProps) {
+  const { menuItems, shopSettings } = useStore();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [listening, setListening] = useState(false);
@@ -111,13 +114,13 @@ export function Header({
   const liveMatches = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     if (!q) return [];
-    return MENU_ITEMS.filter(
+    return menuItems.filter(
       (item) =>
         item.name.toLowerCase().includes(q) ||
         item.category.toLowerCase().includes(q) ||
         item.description.toLowerCase().includes(q)
     ).slice(0, 5);
-  }, [searchQuery]);
+  }, [menuItems, searchQuery]);
 
   const finishHologramNow = () => {
     clearHologramTimer();
@@ -149,9 +152,9 @@ export function Header({
 
     const matchedItem =
       exactItem ??
-      MENU_ITEMS.find((m) => m.name.toLowerCase() === clean.toLowerCase()) ??
-      (MENU_ITEMS.filter((m) => m.name.toLowerCase().includes(clean.toLowerCase())).length === 1
-        ? MENU_ITEMS.find((m) => m.name.toLowerCase().includes(clean.toLowerCase()))
+      menuItems.find((m) => m.name.toLowerCase() === clean.toLowerCase()) ??
+      (menuItems.filter((m) => m.name.toLowerCase().includes(clean.toLowerCase())).length === 1
+        ? menuItems.find((m) => m.name.toLowerCase().includes(clean.toLowerCase()))
         : undefined);
 
     setHologramQuery(clean);
@@ -187,6 +190,9 @@ export function Header({
     setHologramMode(null);
     setMobileOpen(false);
     setSearchOpen(false);
+    if (page === 'login' && !user) {
+      speakSignInInstructions();
+    }
     onNavigate(page);
   };
 
@@ -274,6 +280,11 @@ export function Header({
   return (
     <>
       <header className="sticky top-0 z-40 w-full bg-[#0C0805]/95 backdrop-blur-md border-b border-[#FFC107]/20">
+        {shopSettings.announcement.trim() && (
+          <div className="bg-[#FFC107] px-3 py-1.5 text-center text-[11px] sm:text-xs font-extrabold text-[#1A120A]">
+            {shopSettings.announcement}
+          </div>
+        )}
         {/* Top scroll progress indicator */}
         <div
           aria-hidden="true"
@@ -281,15 +292,15 @@ export function Header({
           style={{ transform: `scaleX(${scrollProgress})` }}
         />
 
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 xl:gap-3 px-4 sm:px-6 lg:px-8 h-[68px]">
+        <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-2 xl:gap-3 px-3 sm:px-6 lg:px-8 h-[60px] sm:h-[68px]">
           {/* Left: HB Fast Food & Ice Bar Brand Logo */}
           <button
             type="button"
             onClick={() => handleLinkClick('home')}
-            className="flex items-center shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFC107] rounded cursor-pointer"
+            className="flex min-w-0 items-center shrink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFC107] rounded cursor-pointer"
             aria-label="HB Fast Food & Ice Bar Home"
           >
-            <BrandLogo size="md" />
+            <BrandLogo size="md" compactMobile />
           </button>
 
           {/* Center: Separate Page Navigation Links */}
@@ -301,7 +312,7 @@ export function Header({
                   key={link.id}
                   type="button"
                   onClick={() => handleLinkClick(link.id)}
-                  className={`px-1.5 xl:px-3 py-1.5 rounded-full text-[12px] xl:text-sm font-semibold whitespace-nowrap shrink-0 transition-all duration-200 cursor-pointer ${
+                  className={`px-1.5 xl:px-2.5 py-1.5 rounded-full text-[11.5px] xl:text-[13px] font-semibold whitespace-nowrap shrink-0 transition-all duration-200 cursor-pointer ${
                     active
                       ? 'bg-[#FFC107] text-[#1A120A] shadow-[0_0_16px_rgba(255,193,7,0.35)]'
                       : 'text-[#F5EDE2]/85 hover:text-[#FFC107] hover:-translate-y-0.5'
@@ -313,7 +324,7 @@ export function Header({
             })}
           </nav>
 
-          {/* Right: Round Search Button, Cart, Sign In, Order Now */}
+          {/* Right: Action Buttons (cleanly spaced so nothing clips on mobile) */}
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             {/* Round Circular Search Button triggering holographic greeting + voice search */}
             <button
@@ -321,7 +332,7 @@ export function Header({
               onClick={handleOpenSearch}
               aria-label="Open voice search"
               title="Search & Urdu Voice Assistant"
-              className={`relative flex h-9 w-9 items-center justify-center rounded-full border transition-all duration-200 hover:scale-105 cursor-pointer ${
+              className={`relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition-all duration-200 hover:scale-105 cursor-pointer ${
                 searchOpen || hologramMode
                   ? 'border-[#FFC107] bg-[#FFC107] text-[#1A120A] shadow-[0_0_16px_rgba(255,193,7,0.5)]'
                   : 'border-[#FFC107]/45 bg-[#1C140D] text-[#FFC107] hover:bg-[#FFC107] hover:text-[#1A120A]'
@@ -330,13 +341,13 @@ export function Header({
               {searchOpen ? <X className="h-4 w-4" /> : <Search className="h-4 w-4" />}
             </button>
 
-            {/* Sun / Moon Light & Dark Theme Toggle Button */}
+            {/* Sun / Moon Light & Dark Theme Toggle Button (desktop/tablet top bar; mobile sits in slim quick bar below) */}
             <button
               type="button"
               onClick={onToggleTheme}
               aria-label={theme === 'dark' ? 'Switch to light mode (Sun)' : 'Switch to dark mode (Moon)'}
               title={theme === 'dark' ? 'Light Mode (Suraj)' : 'Dark Mode (Chand)'}
-              className={`relative flex h-9 w-9 items-center justify-center rounded-full border transition-all duration-200 hover:scale-105 cursor-pointer ${
+              className={`hidden sm:flex relative h-9 w-9 shrink-0 items-center justify-center rounded-full border transition-all duration-200 hover:scale-105 cursor-pointer ${
                 theme === 'dark'
                   ? 'border-[#FFC107] bg-[#FFC107]/20 text-[#FFD54F] shadow-[0_0_16px_rgba(255,193,7,0.4)]'
                   : 'border-sky-300/45 bg-[#1C140D] text-sky-200 hover:border-[#FFC107] hover:text-[#FFC107]'
@@ -349,14 +360,14 @@ export function Header({
               )}
             </button>
 
-            {/* Installable PWA App Button */}
+            {/* Installable PWA App Button (tablet/desktop top bar; mobile sits in slim quick bar below) */}
             <InstallAppButton variant="header" className="hidden sm:inline-flex" />
 
             <button
               type="button"
               onClick={onOpenCart}
               aria-label={`Open cart (${cartCount} items)`}
-              className="relative flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-[#1C140D] text-[#FAF5EE] hover:border-[#FFC107] hover:text-[#FFC107] hover:scale-105 transition-all duration-200 cursor-pointer"
+              className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/15 bg-[#1C140D] text-[#FAF5EE] hover:border-[#FFC107] hover:text-[#FFC107] hover:scale-105 transition-all duration-200 cursor-pointer"
             >
               <ShoppingCart className="h-4 w-4" />
               {cartCount > 0 && (
@@ -371,13 +382,13 @@ export function Header({
               type="button"
               onClick={() => handleLinkClick('login')}
               aria-label={user ? `Account: ${user.name}` : 'Sign In'}
-              className={`inline-flex items-center justify-center gap-1.5 rounded-full border px-3 sm:px-3.5 py-2 text-xs font-extrabold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
+              className={`inline-flex h-9 w-9 sm:w-auto items-center justify-center gap-1.5 rounded-full border p-0 sm:px-3.5 sm:py-2 text-xs font-extrabold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
                 currentPage === 'login' || user
                   ? 'border-[#FFC107] bg-[#FFC107]/15 text-[#FFC107]'
                   : 'border-[#FFC107]/60 bg-[#1C140D] text-[#FFC107] hover:bg-[#FFC107] hover:text-[#1A120A]'
               }`}
             >
-              <User className="h-3.5 w-3.5 shrink-0" />
+              <User className="h-4 w-4 sm:h-3.5 sm:w-3.5 shrink-0" />
               <span className="hidden sm:inline">
                 {user ? user.name.split(' ')[0] : 'Sign In'}
               </span>
@@ -398,9 +409,37 @@ export function Header({
                 setMobileOpen((prev) => !prev);
               }}
               aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-              className="inline-flex lg:hidden h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-[#1C140D] text-[#FFC107] cursor-pointer"
+              className="inline-flex lg:hidden h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/20 bg-[#1C140D] text-[#FFC107] cursor-pointer"
             >
-              {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+              {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+            </button>
+          </div>
+        </div>
+
+        {/* Slim mobile-only quick strip so Sun/Moon, Install App & Order Now sit cleanly inside any phone width */}
+        <div className="flex sm:hidden items-center justify-between gap-2 border-t border-[#FFC107]/15 bg-[#120C07]/95 px-3 py-1.5">
+          <button
+            type="button"
+            onClick={onToggleTheme}
+            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            className={`inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-[11px] font-bold shrink-0 cursor-pointer ${
+              theme === 'dark'
+                ? 'border-[#FFC107]/60 bg-[#FFC107]/15 text-[#FFD54F]'
+                : 'border-sky-300/45 bg-[#1C140D] text-sky-200'
+            }`}
+          >
+            {theme === 'dark' ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
+            <span>{theme === 'dark' ? 'Light' : 'Dark'}</span>
+          </button>
+
+          <div className="flex items-center gap-1.5 shrink-0">
+            <InstallAppButton variant="compact" />
+            <button
+              type="button"
+              onClick={() => handleLinkClick('order')}
+              className="inline-flex h-8 items-center justify-center rounded-full bg-[#FFC107] px-3.5 text-[11px] font-extrabold text-[#1A120A] hover:bg-[#F5B000] active:scale-95 transition-all whitespace-nowrap cursor-pointer"
+            >
+              Order Now
             </button>
           </div>
         </div>

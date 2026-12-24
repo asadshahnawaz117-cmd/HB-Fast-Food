@@ -3,16 +3,19 @@ import { CheckCircle2 } from 'lucide-react';
 import type {
   CartItem,
   ContactMessage,
+  CustomerSignInRecord,
   MenuCategory,
   MenuItem,
   OrderRecord,
   PageRoute,
+  SiteVisitRecord,
   UserProfile,
 } from './types';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
 import { CartDrawer, computeCartTotals } from './components/CartDrawer';
 import { OfflineIndicator } from './components/OfflineIndicator';
+import { InstallAppBanner } from './components/InstallAppBanner';
 import { ProductDetailModal } from './components/ProductDetailModal';
 import { HomePage } from './pages/HomePage';
 import { MenuPage } from './pages/MenuPage';
@@ -23,6 +26,22 @@ import { BlogPage } from './pages/BlogPage';
 import { ContactPage } from './pages/ContactPage';
 import { OrderOnlinePage } from './pages/OrderOnlinePage';
 import { AuthPage } from './pages/AuthPage';
+import { CustomerPage } from './pages/CustomerPage';
+import {
+  fetchCloudSignIns,
+  fetchCloudVisits,
+  recordCloudSignIn,
+  recordCloudVisit,
+} from './services/customerActivity';
+import {
+  fetchCloudMessages,
+  fetchCloudOrders,
+  saveCloudMessage,
+  saveCloudOrder,
+  subscribeToStoreChanges,
+  updateCloudOrderStatus,
+} from './services/supabaseStore';
+import { useStore } from './context/StoreContext';
 
 const VALID_ROUTES: PageRoute[] = [
   'home',
@@ -34,6 +53,7 @@ const VALID_ROUTES: PageRoute[] = [
   'contact',
   'order',
   'login',
+  'customer',
 ];
 
 const PAGE_TITLES: Record<PageRoute, string> = {
@@ -46,7 +66,24 @@ const PAGE_TITLES: Record<PageRoute, string> = {
   contact: 'Contact Us | HB Fast Food & Ice Bar',
   order: 'Order Online | HB Fast Food & Ice Bar',
   login: 'Login / Register | HB Fast Food & Ice Bar',
+  customer: 'Customer | HB Fast Food & Ice Bar',
 };
+
+function detectDeviceType(): 'Mobile' | 'Computer' {
+  if (typeof window === 'undefined') return 'Computer';
+  return window.innerWidth < 768 || /android|iphone|ipad|ipod/i.test(navigator.userAgent)
+    ? 'Mobile'
+    : 'Computer';
+}
+
+function formatNow(): string {
+  return new Date().toLocaleString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+  });
+}
 
 function readRouteFromHash(): PageRoute {
   const raw = window.location.hash.replace(/^#\/?/, '').split('?')[0].toLowerCase();
@@ -66,6 +103,7 @@ function loadStorage<T>(key: string, fallback: T): T {
 }
 
 export default function App() {
+  const { cloudNeedsSql: storeNeedsSql, refreshStore } = useStore();
   const [currentPage, setCurrentPage] = useState<PageRoute>(() => readRouteFromHash());
   const [menuCategory, setMenuCategory] = useState<MenuCategory>('All Items');
   const [searchQuery, setSearchQuery] = useState('');
@@ -79,6 +117,26 @@ export default function App() {
   const [user, setUser] = useState<UserProfile | null>(() => loadStorage('hbfoods_user', null));
   const [orders, setOrders] = useState<OrderRecord[]>(() => loadStorage('hbfoods_orders', []));
   const [messages, setMessages] = useState<ContactMessage[]>(() => loadStorage('hbfoods_messages', []));
+  const [customers, setCustomers] = useState<CustomerSignInRecord[]>(() => {
+    const saved = loadStorage<CustomerSignInRecord[]>('hbfoods_customers', []);
+    if (saved.length > 0) return saved;
+    const existingUser = loadStorage<UserProfile | null>('hbfoods_user', null);
+    if (existingUser) {
+      return [
+        {
+          id: String(Date.now()),
+          name: existingUser.name,
+          email: existingUser.email,
+          signedInAt: formatNow(),
+          device: detectDeviceType(),
+        },
+      ];
+    }
+    return [];
+  });
+  const [visits, setVisits] = useState<SiteVisitRecord[]>(() => loadStorage('hbfoods_visits', []));
+  const [cloudNeedsSql, setCloudNeedsSql] = useState(false);
+  const [cloudSyncing, setCloudSyncing] = useState(false);
   const [theme, setTheme] = useState<'light' | 'dark'>(() =>
     loadStorage<'light' | 'dark'>('hbfoods_theme', 'light')
   );
@@ -119,6 +177,72 @@ export default function App() {
   useEffect(() => {
     localStorage.setItem('hbfoods_messages', JSON.stringify(messages));
   }, [messages]);
+
+  useEffect(() => {
+    localStorage.setItem('hbfoods_customers', JSON.stringify(customers));
+  }, [customers]);
+
+  useEffect(() => {
+    localStorage.setItem('hbfoods_visits', JSON.stringify(visits));
+  }, [visits]);
+
+  const syncFromCloud = async () => {
+    setCloudSyncing(true);
+    try {
+      const [signInsRes, visitsRes, ordersRes, messagesRes] = await Promise.all([
+        fetchCloudSignIns(),
+        fetchCloudVisits(),
+        fetchCloudOrders(),
+        fetchCloudMessages(),
+      ]);
+
+      if (
+        signInsRes.needsSqlSetup ||
+        visitsRes.needsSqlSetup ||
+        ordersRes.needsSqlSetup ||
+        messagesRes.needsSqlSetup
+      ) {
+        setCloudNeedsSql(true);
+      } else if (signInsRes.ok || visitsRes.ok || ordersRes.ok || messagesRes.ok) {
+        setCloudNeedsSql(false);
+      }
+
+      if (signInsRes.ok && signInsRes.data.length > 0) {
+        setCustomers(signInsRes.data);
+      }
+      if (visitsRes.ok && visitsRes.data.length > 0) {
+        setVisits(visitsRes.data);
+      }
+      if (ordersRes.ok && ordersRes.data.length > 0) {
+        setOrders(ordersRes.data);
+      }
+      if (messagesRes.ok && messagesRes.data.length > 0) {
+        setMessages(messagesRes.data);
+      }
+    } finally {
+      setCloudSyncing(false);
+    }
+  };
+
+  useEffect(() => {
+    void syncFromCloud();
+    const unsubscribe = subscribeToStoreChanges(() => {
+      void syncFromCloud();
+    });
+    return unsubscribe;
+  }, []);
+
+  useEffect(() => {
+    const device = detectDeviceType();
+    const entry: SiteVisitRecord = {
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      page: currentPage,
+      visitedAt: formatNow(),
+      device,
+    };
+    setVisits((prev) => [entry, ...prev].slice(0, 100));
+    void recordCloudVisit({ page: currentPage, device });
+  }, [currentPage]);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -224,10 +348,17 @@ export default function App() {
       status: 'Confirmed',
     };
     setOrders((prev) => [order, ...prev]);
+    void saveCloudOrder(order);
     setCart([]);
     setPromoCode('');
     showToast(`Order #${order.id} placed successfully`);
     return order;
+  };
+
+  const handleUpdateOrderStatus = (id: string, status: OrderRecord['status']) => {
+    setOrders((prev) => prev.map((o) => (o.id === id ? { ...o, status } : o)));
+    void updateCloudOrderStatus(id, status);
+    showToast(`Order #${id} updated to ${status}`);
   };
 
   const handleSendMessage = (msg: Omit<ContactMessage, 'id' | 'date'>) => {
@@ -237,11 +368,26 @@ export default function App() {
       date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
     };
     setMessages((prev) => [record, ...prev]);
+    void saveCloudMessage(record);
     showToast('Message sent to HB Fast Food & Ice Bar');
   };
 
   const handleLogin = (profile: UserProfile) => {
     setUser(profile);
+    const device = detectDeviceType();
+    const record: CustomerSignInRecord = {
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      name: profile.name,
+      email: profile.email,
+      signedInAt: formatNow(),
+      device,
+    };
+    setCustomers((prev) => [record, ...prev].slice(0, 100));
+    void recordCloudSignIn({ name: profile.name, email: profile.email, device }).then((saved) => {
+      if (saved) {
+        void syncFromCloud();
+      }
+    });
     showToast(`Aap ki website ${profile.name} ke naam se sign in ho gayi hai!`);
   };
 
@@ -253,7 +399,7 @@ export default function App() {
   const cartCount = cart.reduce((sum, ci) => sum + ci.quantity, 0);
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#FAF5EE] text-[#1A120A]">
+    <div className="flex min-h-screen w-full max-w-full flex-col overflow-x-clip bg-[#FAF5EE] text-[#1A120A]">
       <Header
         currentPage={currentPage}
         onNavigate={navigate}
@@ -335,6 +481,25 @@ export default function App() {
             onNavigate={navigate}
           />
         )}
+        {currentPage === 'customer' && (
+          <CustomerPage
+            customers={customers}
+            visits={visits}
+            orders={orders}
+            ordersCount={orders.length}
+            cloudNeedsSql={cloudNeedsSql || storeNeedsSql}
+            cloudSyncing={cloudSyncing}
+            onRefreshCloud={() => {
+              void syncFromCloud();
+              void refreshStore();
+            }}
+            onUpdateOrderStatus={handleUpdateOrderStatus}
+            onClearCustomers={() => setCustomers([])}
+            onClearVisits={() => setVisits([])}
+            onNavigate={navigate}
+            onShowToast={showToast}
+          />
+        )}
         </div>
       </main>
 
@@ -360,6 +525,7 @@ export default function App() {
       />
 
       <OfflineIndicator />
+      <InstallAppBanner />
 
       {/* Subtle feedback toast */}
       {toast && (

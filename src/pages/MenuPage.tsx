@@ -10,8 +10,9 @@ import {
   Sparkles,
   Utensils,
 } from 'lucide-react';
-import { ASSETS, MENU_CATEGORIES, MENU_ITEMS } from '../data/storeData';
+import { ASSETS, MENU_CATEGORIES } from '../data/storeData';
 import type { MenuCategory, MenuItem, PageRoute } from '../types';
+import { useStore } from '../context/StoreContext';
 import { ProductCard } from '../components/ProductCard';
 import { SafeImage } from '../components/SafeImage';
 
@@ -48,9 +49,10 @@ export function MenuPage({
   onOpenDetail,
   onNavigate,
 }: MenuPageProps) {
+  const { menuItems } = useStore();
   const filteredItems = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return MENU_ITEMS.filter((item) => {
+    return menuItems.filter((item) => {
       const catMatch = activeCategory === 'All Items' || item.category === activeCategory;
       const queryMatch =
         !q ||
@@ -59,9 +61,9 @@ export function MenuPage({
         item.category.toLowerCase().includes(q);
       return catMatch && queryMatch;
     });
-  }, [activeCategory, searchQuery]);
+  }, [menuItems, activeCategory, searchQuery]);
 
-  const specialCombo = MENU_ITEMS.find((i) => i.id === 'special-combo-deal');
+  const specialCombo = menuItems.find((i) => i.id === 'special-combo-deal');
 
   return (
     <div className="bg-[#FAF5EE] min-h-[75vh]">
@@ -104,8 +106,8 @@ export function MenuPage({
                 const active = activeCategory === cat;
                 const count =
                   cat === 'All Items'
-                    ? MENU_ITEMS.length
-                    : MENU_ITEMS.filter((i) => i.category === cat).length;
+                    ? menuItems.length
+                    : menuItems.filter((i) => i.category === cat).length;
 
                 return (
                   <button

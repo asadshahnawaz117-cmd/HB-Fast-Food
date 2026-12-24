@@ -110,6 +110,14 @@ export function speakTypedSearch(typedText: string) {
   });
 }
 
+export function speakSignInInstructions() {
+  speakSmart({
+    urdu: 'آپ نے پہلے باکس میں اپنا نام لکھنا ہے، دوسرے باکس میں ای میل، پھر سائن ان کے بٹن پر کلک کر دو، سائن ان ہو جائے گی۔',
+    hindi: 'आपने पहले बॉक्स में अपना नाम लिखना है, दूसरे बॉक्स में ईमेल, फिर साइन इन के बटन पर क्लिक कर दो, साइन इन हो जाएगी।',
+    roman: 'Aap ne pehle box mein apna name likhna hai, doosre box mein email, phir sign in ke button par click kar do, sign in ho jayegi.',
+  });
+}
+
 export function speakUrduHelp(urduText: string, romanFallback?: string) {
   const fallback = romanFallback ?? urduText;
   speakSmart({
@@ -150,6 +158,9 @@ export function resolveVoiceCommand(rawText: string): VoiceResolution {
   }
   if (/login|لاگ ان|sign in|account|سائن ان/.test(t)) {
     return { page: 'login', spokenFeedback: 'Sign In page khol diya hai.' };
+  }
+  if (/customer|costumer|visitor|کسٹمر|وزیٹر/.test(t)) {
+    return { page: 'customer', spokenFeedback: 'Customer page khol diya hai.' };
   }
   if (/order|آرڈر|checkout|buy|خرید/.test(t)) {
     return { page: 'order', spokenFeedback: 'Order page khol diya hai.' };

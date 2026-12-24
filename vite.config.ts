@@ -28,6 +28,9 @@ export default defineConfig(() => {
           theme_color: '#0C0805',
           background_color: '#0C0805',
           display: 'standalone',
+          orientation: 'any',
+          prefer_related_applications: false,
+          categories: ['food', 'shopping'],
           start_url: '/',
           scope: '/',
           icons: [

@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
-import { MENU_ITEMS } from '../data/storeData';
 import type { MenuItem } from '../types';
+import { useStore } from '../context/StoreContext';
 import { SafeImage } from './SafeImage';
 
 interface Hero3DStageProps {
@@ -15,13 +15,15 @@ const SHOWCASE_IDS = [
 ];
 
 export function Hero3DStage({ onSelectItem }: Hero3DStageProps) {
+  const { menuItems } = useStore();
   const stageRef = useRef<HTMLDivElement>(null);
   const [rot, setRot] = useState({ x: 4, y: -8 });
   const [activeIndex, setActiveIndex] = useState(0);
 
-  const items = SHOWCASE_IDS.map((id) => MENU_ITEMS.find((m) => m.id === id)).filter(
+  const matched = SHOWCASE_IDS.map((id) => menuItems.find((m) => m.id === id)).filter(
     (m): m is MenuItem => Boolean(m)
   );
+  const items = matched.length >= 4 ? matched : menuItems.slice(0, 4);
 
   const activeItem = items[activeIndex] || items[0];
 
@@ -101,7 +103,7 @@ export function Hero3DStage({ onSelectItem }: Hero3DStageProps) {
           type="button"
           onClick={() => onSelectItem(activeItem)}
           style={{ transform: 'translateZ(68px)' }}
-          className="group relative mx-auto top-1/2 -translate-y-1/2 flex flex-col w-64 sm:w-72 overflow-hidden rounded-3xl border-2 border-[#FFC107]/70 bg-[#140E09]/92 backdrop-blur-md shadow-[0_30px_70px_rgba(0,0,0,0.75)] text-left cursor-pointer focus:outline-none"
+          className="group relative mx-auto top-1/2 -translate-y-1/2 flex flex-col w-full max-w-[295px] sm:max-w-[300px] overflow-hidden rounded-3xl border-2 border-[#FFC107]/70 bg-[#140E09]/92 backdrop-blur-md shadow-[0_30px_70px_rgba(0,0,0,0.75)] text-left cursor-pointer focus:outline-none"
         >
           <div className="relative h-52 sm:h-56 w-full overflow-hidden bg-black">
             <SafeImage
@@ -115,6 +117,9 @@ export function Hero3DStage({ onSelectItem }: Hero3DStageProps) {
             <span className="absolute top-3 left-3 rounded-full bg-[#FFC107] px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-[#1A120A] shadow">
               3D Spotlight
             </span>
+            <span className="absolute top-3 right-3 rounded-full bg-[#D62018] px-2.5 py-1 text-[10px] font-extrabold text-white shadow border border-[#FFC107]/60">
+              Fresh Daily
+            </span>
           </div>
 
           <div className="p-4 flex items-center justify-between gap-3">
@@ -122,7 +127,7 @@ export function Hero3DStage({ onSelectItem }: Hero3DStageProps) {
               <p className="text-[10px] font-bold uppercase tracking-wider text-[#FFC107]">
                 {activeItem.category}
               </p>
-              <h3 className="text-base font-extrabold text-white truncate">
+              <h3 className="text-sm sm:text-base font-extrabold text-white leading-snug">
                 {activeItem.name}
               </h3>
             </div>
@@ -131,14 +136,6 @@ export function Hero3DStage({ onSelectItem }: Hero3DStageProps) {
             </span>
           </div>
         </button>
-
-        {/* Floating Price/Freshness Pill in 3D foreground */}
-        <div
-          style={{ transform: 'translateZ(95px)' }}
-          className="pointer-events-none absolute top-4 right-2 sm:right-4 rounded-xl bg-[#D62018] px-3 py-1.5 text-[11px] font-extrabold text-white shadow-xl border border-[#FFC107]/60"
-        >
-          Fresh Daily
-        </div>
       </div>
 
       {/* Selector Dots underneath */}
