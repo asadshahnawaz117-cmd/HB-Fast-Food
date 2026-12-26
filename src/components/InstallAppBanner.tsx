@@ -31,7 +31,7 @@ export function InstallAppBanner() {
       <div className="flex items-center gap-3">
         <div className="h-11 w-11 shrink-0 overflow-hidden rounded-xl border border-[#FFC107]/60 bg-black">
           <img
-            src="/pwa-192x192.png"
+            src="/hb-chef-192.png"
             alt="HB Fast Food App Icon"
             className="h-full w-full object-cover"
           />

@@ -111,7 +111,7 @@ export function InstallAppButton({
               <div className="flex items-center gap-3 mb-4">
                 <div className="h-12 w-12 shrink-0 overflow-hidden rounded-2xl border border-[#FFC107]/60 bg-black">
                   <img
-                    src="/pwa-192x192.png"
+                    src="/hb-chef-192.png"
                     alt="HB Fast Food App Icon"
                     className="h-full w-full object-cover"
                   />

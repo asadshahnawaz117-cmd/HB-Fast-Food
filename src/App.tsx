@@ -128,7 +128,13 @@ function loadStorage<T>(key: string, fallback: T): T {
 export default function App() {
   const { cloudNeedsSql: storeNeedsSql, refreshStore } = useStore();
   const [currentPage, setCurrentPage] = useState<PageRoute>(() => readRouteFromLocation());
-  const [showIntro, setShowIntro] = useState<boolean>(() => readRouteFromLocation() !== 'backand');
+  const [showIntro, setShowIntro] = useState<boolean>(() => {
+    if (readRouteFromLocation() === 'backand') return false;
+    if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('install') === '1') {
+      return false;
+    }
+    return true;
+  });
   const [backendToken, setBackendToken] = useState<string | null>(null);
   const [menuCategory, setMenuCategory] = useState<MenuCategory>('All Items');
   const [searchQuery, setSearchQuery] = useState('');
