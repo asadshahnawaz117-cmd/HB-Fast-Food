@@ -51,37 +51,53 @@ export function InstallAppButton({
     }
   };
 
+  const baseButtonClasses =
+    variant === 'full'
+      ? `inline-flex items-center justify-center gap-2 rounded-full border border-[#FFC107] bg-[#FFC107]/15 px-4 py-2.5 text-xs font-extrabold text-[#FFC107] hover:bg-[#FFC107] hover:text-[#1A120A] transition-all cursor-pointer ${className}`
+      : variant === 'compact'
+        ? `inline-flex h-8 items-center justify-center gap-1.5 rounded-full border border-[#1D9E5C]/80 bg-[#0F2A1D] px-3 text-[11px] font-extrabold text-[#86EFAC] hover:bg-[#1D9E5C] hover:text-white active:scale-95 transition-all whitespace-nowrap shrink-0 cursor-pointer ${className}`
+        : `inline-flex h-9 items-center justify-center gap-1.5 rounded-full border border-[#1D9E5C]/80 bg-[#0F2A1D] px-2.5 xl:px-3 text-xs font-extrabold text-[#86EFAC] hover:bg-[#1D9E5C] hover:text-white hover:scale-105 transition-all shrink-0 cursor-pointer ${className}`;
+
+  const renderButtonContent = () =>
+    variant === 'full' ? (
+      <>
+        <Download className="h-4 w-4 shrink-0" />
+        <span>Install App</span>
+      </>
+    ) : variant === 'compact' ? (
+      <>
+        <Download className="h-3.5 w-3.5 shrink-0" />
+        <span>Install</span>
+      </>
+    ) : (
+      <>
+        <Download className="h-3.5 w-3.5 shrink-0" />
+        <span className="hidden xl:inline">Install</span>
+      </>
+    );
+
   return (
     <>
-      {variant === 'full' ? (
-        <button
-          type="button"
-          onClick={handleClick}
-          className={`inline-flex items-center justify-center gap-2 rounded-full border border-[#FFC107] bg-[#FFC107]/15 px-4 py-2.5 text-xs font-extrabold text-[#FFC107] hover:bg-[#FFC107] hover:text-[#1A120A] transition-all cursor-pointer ${className}`}
-        >
-          <Download className="h-4 w-4 shrink-0" />
-          <span>Install App</span>
-        </button>
-      ) : variant === 'compact' ? (
-        <button
-          type="button"
-          onClick={handleClick}
+      {isInIframe && !isInstallable ? (
+        <a
+          href={installUrl}
+          target="_blank"
+          rel="noopener noreferrer"
           aria-label="Install HB Fast Food & Ice Bar App"
-          className={`inline-flex h-8 items-center justify-center gap-1.5 rounded-full border border-[#1D9E5C]/80 bg-[#0F2A1D] px-3 text-[11px] font-extrabold text-[#86EFAC] hover:bg-[#1D9E5C] hover:text-white active:scale-95 transition-all whitespace-nowrap shrink-0 cursor-pointer ${className}`}
+          title="Open & Install App"
+          className={baseButtonClasses}
         >
-          <Download className="h-3.5 w-3.5 shrink-0" />
-          <span>Install</span>
-        </button>
+          {renderButtonContent()}
+        </a>
       ) : (
         <button
           type="button"
           onClick={handleClick}
           aria-label="Install HB Fast Food & Ice Bar App"
           title="Install App on Phone or Computer"
-          className={`inline-flex h-9 items-center justify-center gap-1.5 rounded-full border border-[#1D9E5C]/80 bg-[#0F2A1D] px-2.5 xl:px-3 text-xs font-extrabold text-[#86EFAC] hover:bg-[#1D9E5C] hover:text-white hover:scale-105 transition-all shrink-0 cursor-pointer ${className}`}
+          className={baseButtonClasses}
         >
-          <Download className="h-3.5 w-3.5 shrink-0" />
-          <span className="hidden xl:inline">Install</span>
+          {renderButtonContent()}
         </button>
       )}
 
@@ -182,6 +198,19 @@ export function InstallAppButton({
               )}
 
               <div className="mt-5 flex items-center gap-2">
+                {isInstallable && (
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      await install();
+                      setShowGuide(false);
+                    }}
+                    className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[#1D9E5C] py-2.5 text-xs font-extrabold text-white hover:bg-[#15803D] transition-colors cursor-pointer"
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                    Install Now
+                  </button>
+                )}
                 {isInIframe && (
                   <button
                     type="button"
@@ -195,7 +224,7 @@ export function InstallAppButton({
                 <button
                   type="button"
                   onClick={() => setShowGuide(false)}
-                  className={`${isInIframe ? 'px-5' : 'w-full'} rounded-full bg-[#FFC107] py-2.5 text-xs font-extrabold text-[#1A120A] hover:bg-[#F5B000] transition-colors cursor-pointer`}
+                  className={`${isInIframe || isInstallable ? 'px-5' : 'w-full'} rounded-full bg-[#FFC107] py-2.5 text-xs font-extrabold text-[#1A120A] hover:bg-[#F5B000] transition-colors cursor-pointer`}
                 >
                   OK, Got It
                 </button>

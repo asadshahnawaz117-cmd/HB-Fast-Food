@@ -22,6 +22,15 @@ registerSW({
   },
 });
 
+// When Vite HMR is disabled, VitePWA's dev-ready hot signal is skipped; register dev-sw explicitly
+if (import.meta.env.DEV && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    void navigator.serviceWorker
+      .register('/dev-sw.js?dev-sw', { scope: '/', type: 'classic' })
+      .catch(() => {});
+  });
+}
+
 createRoot(document.getElementById('root')!).render(
   <StoreProvider>
     <App />

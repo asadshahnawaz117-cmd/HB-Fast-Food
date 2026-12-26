@@ -41,8 +41,10 @@ export function initPWAInstallListener() {
   });
 
   window.addEventListener('appinstalled', () => {
-    globalInstalled = true;
     globalDeferredPrompt = null;
+    // Only mark installed if we are actually inside the standalone window;
+    // keep Install accessible in regular browser tabs so user can re-trigger anytime.
+    globalInstalled = checkIsInstalled();
     notify();
   });
 
@@ -50,11 +52,11 @@ export function initPWAInstallListener() {
   const mq = window.matchMedia('(display-mode: standalone)');
   if ('addEventListener' in mq) {
     mq.addEventListener('change', (ev) => {
-      if (ev.matches) {
-        globalInstalled = true;
+      globalInstalled = ev.matches || checkIsInstalled();
+      if (globalInstalled) {
         globalDeferredPrompt = null;
-        notify();
       }
+      notify();
     });
   }
 }
@@ -109,7 +111,7 @@ export function usePWAInstall() {
       const { outcome } = await promptEvent.userChoice;
       globalDeferredPrompt = null;
       if (outcome === 'accepted') {
-        globalInstalled = true;
+        globalInstalled = checkIsInstalled();
       }
       notify();
       return outcome;
