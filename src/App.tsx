@@ -555,6 +555,7 @@ export default function App() {
             favorites={favorites}
             onToggleFavorite={handleToggleFavorite}
             onOpenDetail={setDetailItem}
+            introFinished={!showIntro}
           />
         )}
         {currentPage === 'menu' && (

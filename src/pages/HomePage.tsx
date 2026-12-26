@@ -12,6 +12,7 @@ import { HeroEmbers } from '../components/HeroEmbers';
 import { Hero3DStage } from '../components/Hero3DStage';
 import { MagneticButton } from '../components/MagneticButton';
 import { AnimatedCounter } from '../components/AnimatedCounter';
+import { LineworkHeroTitle } from '../components/LineworkHeroTitle';
 import { speakSignInInstructions } from '../utils/voiceSearch';
 
 interface HomePageProps {
@@ -20,6 +21,7 @@ interface HomePageProps {
   favorites: string[];
   onToggleFavorite: (id: string) => void;
   onOpenDetail: (item: MenuItem) => void;
+  introFinished?: boolean;
 }
 
 const FEATURES = [
@@ -55,6 +57,7 @@ export function HomePage({
   favorites,
   onToggleFavorite,
   onOpenDetail,
+  introFinished = true,
 }: HomePageProps) {
   const { menuItems } = useStore();
   const [selectedCategory, setSelectedCategory] = useState<Exclude<MenuCategory, 'Combos'>>('All Items');
@@ -91,9 +94,7 @@ export function HomePage({
               <p className="animate-hero-rise hero-delay-1 font-display italic text-2xl sm:text-3xl text-[#FAF5EE] font-semibold tracking-tight">
                 Welcome to
               </p>
-              <h1 className="animate-hero-rise hero-delay-2 font-display italic text-[34px] sm:text-5xl lg:text-6xl font-extrabold text-gold-shimmer leading-[1.08] tracking-tight drop-shadow-[0_4px_18px_rgba(0,0,0,0.65)] text-balance">
-                HB Fast Food &amp; Ice Bar
-              </h1>
+              <LineworkHeroTitle active={introFinished} />
               <p className="animate-hero-rise hero-delay-3 mt-3 text-sm sm:text-base text-[#E8D9C5] max-w-lg leading-relaxed">
                 Faisalabad&apos;s fresh spot for flame-grilled burgers, creamy chicken shawarma, live charcoal BBQ tikka, crispy zinger, royal cream chaat, fruit chaat, and thick ice cream shakes.
               </p>

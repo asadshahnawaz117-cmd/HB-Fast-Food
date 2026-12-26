@@ -12,8 +12,15 @@ initPWAInstallListener();
 // Preload system speech voices immediately so the very first Search click speaks clearly
 initVoiceSynthesis();
 
-// Register PWA service worker safely without disrupting dev preview
-registerSW({ immediate: true });
+// Register PWA service worker and check for fresh icon/manifest updates immediately
+registerSW({
+  immediate: true,
+  onRegisteredSW(_swUrl, registration) {
+    if (registration) {
+      void registration.update();
+    }
+  },
+});
 
 createRoot(document.getElementById('root')!).render(
   <StoreProvider>

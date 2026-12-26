@@ -124,7 +124,7 @@ export function InstallAppButton({
                 </div>
               </div>
 
-              {isInIframe && (
+              {isInIframe ? (
                 <div className="mb-4 rounded-2xl border border-[#1D9E5C]/50 bg-[#0F2A1D] p-3.5 text-xs text-[#DCFCE7] leading-relaxed">
                   <p className="font-bold text-[#86EFAC] mb-1">
                     Direct Install ke liye nayi window kholein:
@@ -143,7 +143,7 @@ export function InstallAppButton({
                     Open &amp; Install App
                   </a>
                 </div>
-              )}
+              ) : null}
 
               {isIOS ? (
                 <div className="space-y-2.5 text-sm text-[#E8D9C5] leading-relaxed">
@@ -174,50 +174,30 @@ export function InstallAppButton({
                   <p className="flex items-start gap-2">
                     <Laptop className="h-4 w-4 shrink-0 mt-0.5 text-[#FFC107]" />
                     <span>
-                      <strong>Computer:</strong> Chrome/Edge address bar ke right side par{' '}
-                      <strong>Install (⊕)</strong> icon dabayein.
-                    </span>
-                  </p>
-                  <p className="flex items-start gap-2">
-                    <Smartphone className="h-4 w-4 shrink-0 mt-0.5 text-[#FFC107]" />
-                    <span>
-                      <strong>Phone:</strong> Link copy kar ke Chrome (Android) ya Safari (iPhone) mein kholein aur{' '}
-                      <strong>Install / Add to Home Screen</strong> dabayein.
+                      <strong>Computer:</strong> Chrome ya Edge ke upar address bar ke right side par{' '}
+                      <strong>Install (⊕)</strong> icon dabayein — ya <strong>⋮ Menu → Cast, save, and share → Install page as app</strong> par click karein.
                     </span>
                   </p>
                 </div>
               )}
 
               <div className="mt-5 flex items-center gap-2">
-                {!isInIframe && (
-                  <a
-                    href={installUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[#FFC107] py-2.5 text-xs font-extrabold text-[#1A120A] hover:bg-[#F5B000] transition-colors"
+                {isInIframe && (
+                  <button
+                    type="button"
+                    onClick={handleCopyUrl}
+                    className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full border border-[#FFC107]/60 bg-transparent py-2.5 text-xs font-extrabold text-[#FFC107] hover:bg-[#FFC107] hover:text-[#1A120A] transition-colors cursor-pointer"
                   >
-                    <ExternalLink className="h-3.5 w-3.5" />
-                    Open App
-                  </a>
+                    {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                    {copied ? 'Copied!' : 'Copy Link'}
+                  </button>
                 )}
                 <button
                   type="button"
-                  onClick={handleCopyUrl}
-                  className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-full py-2.5 text-xs font-extrabold transition-colors cursor-pointer ${
-                    isInIframe
-                      ? 'border border-[#FFC107]/60 bg-transparent text-[#FFC107] hover:bg-[#FFC107] hover:text-[#1A120A]'
-                      : 'border border-white/20 text-[#FAF5EE] hover:border-[#FFC107] hover:text-[#FFC107]'
-                  }`}
-                >
-                  {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-                  {copied ? 'Copied!' : 'Copy Link'}
-                </button>
-                <button
-                  type="button"
                   onClick={() => setShowGuide(false)}
-                  className="rounded-full border border-white/20 px-4 py-2.5 text-xs font-bold text-[#FAF5EE] hover:border-[#FFC107] hover:text-[#FFC107] cursor-pointer"
+                  className={`${isInIframe ? 'px-5' : 'w-full'} rounded-full bg-[#FFC107] py-2.5 text-xs font-extrabold text-[#1A120A] hover:bg-[#F5B000] transition-colors cursor-pointer`}
                 >
-                  Close
+                  OK, Got It
                 </button>
               </div>
             </div>
