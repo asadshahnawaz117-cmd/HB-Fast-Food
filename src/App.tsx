@@ -29,6 +29,7 @@ import { AuthPage } from './pages/AuthPage';
 import { CustomerPage } from './pages/CustomerPage';
 import { BackendPasswordGate } from './components/BackendPasswordGate';
 import { CursorSpotlight } from './components/CursorSpotlight';
+import { WebsiteIntroOverlay } from './components/WebsiteIntroOverlay';
 import {
   clearAllCloudSignIns,
   clearAllCloudVisits,
@@ -61,6 +62,7 @@ const VALID_ROUTES: PageRoute[] = [
   'order',
   'login',
   'customer',
+  'backand',
 ];
 
 const PAGE_TITLES: Record<PageRoute, string> = {
@@ -74,6 +76,7 @@ const PAGE_TITLES: Record<PageRoute, string> = {
   order: 'Order Online | HB Fast Food & Ice Bar',
   login: 'Login / Register | HB Fast Food & Ice Bar',
   customer: 'Customer | HB Fast Food & Ice Bar',
+  backand: 'Backend | HB Fast Food & Ice Bar',
 };
 
 function detectDeviceType(): 'Mobile' | 'Computer' {
@@ -94,8 +97,8 @@ function formatNow(): string {
 
 function normalizeRouteToken(raw: string): PageRoute | null {
   const cleaned = raw.trim().replace(/^\/+|\/+$/g, '').split('?')[0].toLowerCase();
-  if (cleaned === 'backand' || cleaned === 'backend' || cleaned === 'customer') {
-    return 'customer';
+  if (cleaned === 'backand' || cleaned === 'backend') {
+    return 'backand';
   }
   if (VALID_ROUTES.includes(cleaned as PageRoute)) {
     return cleaned as PageRoute;
@@ -125,6 +128,7 @@ function loadStorage<T>(key: string, fallback: T): T {
 export default function App() {
   const { cloudNeedsSql: storeNeedsSql, refreshStore } = useStore();
   const [currentPage, setCurrentPage] = useState<PageRoute>(() => readRouteFromLocation());
+  const [showIntro, setShowIntro] = useState<boolean>(() => readRouteFromLocation() !== 'backand');
   const [backendToken, setBackendToken] = useState<string | null>(null);
   const [menuCategory, setMenuCategory] = useState<MenuCategory>('All Items');
   const [searchQuery, setSearchQuery] = useState('');
@@ -175,7 +179,7 @@ export default function App() {
     const onLocationChange = () => {
       const next = readRouteFromLocation();
       setCurrentPage((prev) => {
-        if (prev === 'customer' && next !== 'customer') {
+        if (prev === 'backand' && next !== 'backand') {
           setBackendToken((tok) => {
             revokeBackendToken(tok);
             return null;
@@ -317,11 +321,11 @@ export default function App() {
     if (category) {
       setMenuCategory(category);
     }
-    if (page !== 'customer' && backendToken) {
+    if (page !== 'backand' && backendToken) {
       revokeBackendToken(backendToken);
       setBackendToken(null);
     }
-    if (page === 'customer') {
+    if (page === 'backand') {
       if (window.location.pathname !== '/backand' || window.location.hash) {
         window.history.pushState({}, '', '/backand');
       }
@@ -492,7 +496,7 @@ export default function App() {
   };
 
   const cartCount = cart.reduce((sum, ci) => sum + ci.quantity, 0);
-  const isBackendLocked = currentPage === 'customer' && !backendToken;
+  const isBackendLocked = currentPage === 'backand' && !backendToken;
 
   if (isBackendLocked) {
     return (
@@ -520,6 +524,7 @@ export default function App() {
 
   return (
     <div className="flex min-h-screen w-full max-w-full flex-col overflow-x-clip bg-[#FAF5EE] text-[#1A120A]">
+      {showIntro && <WebsiteIntroOverlay onComplete={() => setShowIntro(false)} />}
       <CursorSpotlight />
       <Header
         currentPage={currentPage}
@@ -606,8 +611,9 @@ export default function App() {
             onNavigate={navigate}
           />
         )}
-        {currentPage === 'customer' && backendToken && (
+        {(currentPage === 'customer' || (currentPage === 'backand' && backendToken)) && (
           <CustomerPage
+            mode={currentPage === 'backand' ? 'backend' : 'customer'}
             customers={customers}
             visits={visits}
             orders={orders}
@@ -627,7 +633,7 @@ export default function App() {
             onClearVisits={handleClearVisits}
             onNavigate={navigate}
             onShowToast={showToast}
-            onLock={() => lockBackendAndExit()}
+            onLock={currentPage === 'backand' ? () => lockBackendAndExit() : undefined}
           />
         )}
         </div>

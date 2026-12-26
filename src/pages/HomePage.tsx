@@ -8,6 +8,7 @@ import { SafeImage } from '../components/SafeImage';
 import { ScrollReveal } from '../components/ScrollReveal';
 import { FoodMarquee } from '../components/FoodMarquee';
 import { Ambient3DBackdrop } from '../components/Ambient3DBackdrop';
+import { HeroEmbers } from '../components/HeroEmbers';
 import { Hero3DStage } from '../components/Hero3DStage';
 import { MagneticButton } from '../components/MagneticButton';
 import { AnimatedCounter } from '../components/AnimatedCounter';
@@ -79,8 +80,9 @@ export function HomePage({
           <div className="hero-vignette absolute inset-0" />
         </div>
 
-        {/* Real 3D Depth-Projected Golden Orbital Particle Field */}
+        {/* Real 3D Depth-Projected Golden Orbital Particle Field + Rising Embers */}
         <Ambient3DBackdrop />
+        <HeroEmbers />
 
         <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-12 pb-20 sm:pt-16 sm:pb-24 lg:pt-20 lg:pb-24">
           <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-10 lg:gap-6">
@@ -302,7 +304,7 @@ export function HomePage({
                   if (page.route === 'login') speakSignInInstructions();
                   onNavigate(page.route);
                 }}
-                className="group flex h-full w-full flex-col overflow-hidden rounded-2xl border border-[#E7DAC6] bg-white text-left shadow-sm hover:border-[#FFC107] hover:shadow-lg hover:-translate-y-0.5 transition-all cursor-pointer"
+                className="card-animated-border group flex h-full w-full flex-col overflow-hidden rounded-2xl border border-[#E7DAC6] bg-white text-left shadow-sm hover:border-[#FFC107] hover:shadow-xl hover:-translate-y-1 transition-all duration-300 cursor-pointer"
               >
                 <div className="relative h-28 w-full shrink-0 overflow-hidden bg-[#1A120A]">
                   <SafeImage

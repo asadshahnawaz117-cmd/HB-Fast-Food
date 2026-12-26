@@ -15,6 +15,10 @@ import { useStore } from '../context/StoreContext';
 import { computeCartTotals } from '../components/CartDrawer';
 import { OrderTrackerPrinter } from '../components/OrderTrackerPrinter';
 import { SafeImage } from '../components/SafeImage';
+import { ScrollReveal } from '../components/ScrollReveal';
+import { Ambient3DBackdrop } from '../components/Ambient3DBackdrop';
+import { HeroEmbers } from '../components/HeroEmbers';
+import { MagneticButton } from '../components/MagneticButton';
 
 const SAMPLE_PREVIEW_ORDER: OrderRecord = {
   id: 'HB-3401',
@@ -95,29 +99,30 @@ export function OrderOnlinePage({
 
   return (
     <div className="bg-[#FAF5EE] min-h-[75vh]">
-      {/* Dark Order Online Hero matching mockup */}
+      {/* Dark Order Online Hero */}
       <section className="relative overflow-hidden bg-[#0C0805]">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-14 sm:py-16">
+        <Ambient3DBackdrop />
+        <HeroEmbers />
+        <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-14 sm:py-16">
           <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-10">
             <div className="lg:col-span-6">
-              <h1 className="font-display italic text-5xl sm:text-6xl font-extrabold text-[#FFC107] leading-tight">
+              <h1 className="animate-hero-rise hero-delay-1 font-display italic text-5xl sm:text-6xl font-extrabold text-gold-shimmer leading-tight">
                 Order Online
               </h1>
-              <p className="mt-2 font-display italic text-xl sm:text-2xl text-white font-semibold">
+              <p className="animate-hero-rise hero-delay-2 mt-2 font-display italic text-xl sm:text-2xl text-white font-semibold">
                 Fast &amp; Easy Ordering
               </p>
-              <p className="mt-3 text-sm sm:text-base text-[#DED2C2] max-w-md">
+              <p className="animate-hero-rise hero-delay-3 mt-3 text-sm sm:text-base text-[#DED2C2] max-w-md">
                 Get freshly grilled burgers, creamy chicken shawarma, charcoal BBQ tikka, crispy zinger, cream chaat, and Ice Bar shakes delivered to your doorstep in Faisalabad!
               </p>
-              <div className="mt-7 flex flex-wrap gap-3">
-                <button
-                  type="button"
+              <div className="animate-hero-rise hero-delay-4 mt-7 flex flex-wrap gap-3">
+                <MagneticButton
                   onClick={() => checkoutRef.current?.scrollIntoView({ behavior: 'smooth' })}
-                  className="inline-flex items-center gap-2 rounded-full bg-[#FFC107] px-6 py-3 text-sm font-extrabold text-[#1A120A] hover:bg-[#F5B000] transition-colors cursor-pointer"
+                  className="btn-shimmer inline-flex items-center gap-2 rounded-full bg-[#FFC107] px-6 py-3 text-sm font-extrabold text-[#1A120A] hover:bg-[#F5B000] transition-colors shadow-[0_8px_24px_rgba(255,193,7,0.3)] cursor-pointer"
                 >
                   Start Order
                   <ArrowRight className="h-4 w-4" />
-                </button>
+                </MagneticButton>
                 <button
                   type="button"
                   onClick={() => onNavigate('menu')}
@@ -131,7 +136,7 @@ export function OrderOnlinePage({
                     setConfirmedOrder(orders[0] ?? SAMPLE_PREVIEW_ORDER);
                     window.setTimeout(() => checkoutRef.current?.scrollIntoView({ behavior: 'smooth' }), 60);
                   }}
-                  className="inline-flex items-center gap-2 rounded-full border border-[#FFC107]/50 bg-[#1B130B] px-6 py-3 text-sm font-bold text-[#FFC107] hover:bg-[#FFC107] hover:text-[#1A120A] transition-colors cursor-pointer"
+                  className="btn-shimmer inline-flex items-center gap-2 rounded-full border border-[#FFC107]/50 bg-[#1B130B] px-6 py-3 text-sm font-bold text-[#FFC107] hover:bg-[#FFC107] hover:text-[#1A120A] transition-colors cursor-pointer"
                 >
                   <Printer className="h-4 w-4" />
                   Print Receipt
@@ -139,29 +144,33 @@ export function OrderOnlinePage({
               </div>
             </div>
 
-            {/* Phone mockup visual matching screenshot */}
+            {/* Phone mockup visual with orbital ring & conic frame */}
             <div className="lg:col-span-6 flex items-center justify-center relative">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute h-64 w-64 rounded-full border border-[#FFC107]/30 animate-holo-spin"
+              />
               <div className="relative flex items-center justify-center animate-soft-float">
-                <div className="w-56 sm:w-64 rounded-[2.2rem] bg-[#17110B] p-2.5 border-2 border-[#FFC107]/60 shadow-2xl">
+                <div className="w-56 sm:w-64 rounded-[2.2rem] bg-[#17110B] p-2.5 border-2 border-[#FFC107]/70 shadow-[0_25px_65px_rgba(255,193,7,0.2)]">
                   <div className="relative overflow-hidden rounded-[1.7rem] bg-[#0C0805] h-72 sm:h-80">
                     <SafeImage
                       src={ASSETS.burgerFeast}
                       alt="Order burgers online with HB Fast Food & Ice Bar"
                       objectPosition="64% 58%"
-                      className="h-full w-full object-cover"
+                      className="h-full w-full object-cover animate-hero-zoom"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/40" />
                     <div className="absolute top-4 inset-x-4 text-center">
-                      <span className="font-display italic text-lg font-extrabold text-[#FFC107]">
-                        HB Fast Food & Ice Bar
+                      <span className="font-display italic text-lg font-extrabold text-gold-shimmer">
+                        HB Fast Food &amp; Ice Bar
                       </span>
                     </div>
-                    <div className="absolute bottom-4 inset-x-4 rounded-xl bg-[#FFC107] py-2 text-center text-xs font-extrabold text-[#1A120A]">
+                    <div className="absolute bottom-4 inset-x-4 rounded-xl bg-[#FFC107] py-2 text-center text-xs font-extrabold text-[#1A120A] shadow-lg">
                       Order Now · Free Over $20
                     </div>
                   </div>
                 </div>
-                <div className="absolute -bottom-3 -right-4 flex h-14 w-14 items-center justify-center rounded-full bg-[#FFC107] text-[#1A120A] shadow-xl border-4 border-[#0C0805]">
+                <div className="animate-pulse-ring absolute -bottom-3 -right-4 flex h-14 w-14 items-center justify-center rounded-full bg-[#FFC107] text-[#1A120A] shadow-xl border-4 border-[#0C0805]">
                   <ShoppingCart className="h-6 w-6" />
                 </div>
               </div>
@@ -170,12 +179,12 @@ export function OrderOnlinePage({
         </div>
       </section>
 
-      {/* 3-Step Horizontal Bar matching mockup */}
-      <section className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 -mt-7 relative z-20">
+      {/* 3-Step Horizontal Bar */}
+      <ScrollReveal variant="tilt-in" className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 -mt-7 relative z-20">
         <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#EAE0D0] rounded-2xl bg-white border border-[#E7DAC6] shadow-xl overflow-hidden">
           {STEPS.map((step) => (
-            <div key={step.num} className="flex flex-col items-center text-center px-6 py-5">
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#FFC107] text-sm font-extrabold text-[#1A120A] mb-2">
+            <div key={step.num} className="group flex flex-col items-center text-center px-6 py-5 hover:bg-[#FAF5EE] transition-colors">
+              <span className="animate-pulse-ring flex h-8 w-8 items-center justify-center rounded-full bg-[#FFC107] text-sm font-extrabold text-[#1A120A] mb-2 transition-transform duration-300 group-hover:scale-110">
                 {step.num}
               </span>
               <h2 className="text-sm sm:text-base font-extrabold text-[#1A120A]">{step.title}</h2>
@@ -183,7 +192,7 @@ export function OrderOnlinePage({
             </div>
           ))}
         </div>
-      </section>
+      </ScrollReveal>
 
       {/* Live Checkout Section */}
       <section ref={checkoutRef} className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
@@ -426,7 +435,7 @@ export function OrderOnlinePage({
                 <button
                   type="submit"
                   disabled={cart.length === 0}
-                  className="flex w-full items-center justify-center gap-2 rounded-full bg-[#FFC107] py-3.5 text-sm font-extrabold text-[#1A120A] hover:bg-[#F5B000] disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow cursor-pointer"
+                  className="btn-shimmer flex w-full items-center justify-center gap-2 rounded-full bg-[#FFC107] py-3.5 text-sm font-extrabold text-[#1A120A] hover:bg-[#F5B000] disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow cursor-pointer"
                 >
                   Place Order · ${total.toFixed(2)}
                   <ArrowRight className="h-4 w-4" />

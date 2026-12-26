@@ -4,6 +4,8 @@ import { ASSETS, DELIVERY_HOURS } from '../data/storeData';
 import type { ContactMessage } from '../types';
 import { useStore } from '../context/StoreContext';
 import { SafeImage } from '../components/SafeImage';
+import { ScrollReveal } from '../components/ScrollReveal';
+import { Ambient3DBackdrop } from '../components/Ambient3DBackdrop';
 
 interface ContactPageProps {
   messages: ContactMessage[];
@@ -33,23 +35,25 @@ export function ContactPage({ messages, onSendMessage, onDeleteMessage }: Contac
   };
 
   return (
-    <div className="bg-[#0C0805] text-[#FAF5EE] min-h-[78vh]">
-      <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
+    <div className="relative overflow-hidden bg-[#0C0805] text-[#FAF5EE] min-h-[78vh]">
+      <Ambient3DBackdrop />
+      <section className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
           {/* Left column: Title + Map/Storefront + Contact Info */}
           <div className="lg:col-span-7">
-            <h1 className="font-display italic text-5xl sm:text-6xl font-extrabold text-[#FFC107] leading-tight">
+            <h1 className="animate-hero-rise hero-delay-1 font-display italic text-5xl sm:text-6xl font-extrabold text-gold-shimmer leading-tight">
               Contact Us
             </h1>
-            <p className="mt-2 font-display italic text-xl sm:text-2xl text-white font-semibold">
+            <p className="animate-hero-rise hero-delay-2 mt-2 font-display italic text-xl sm:text-2xl text-white font-semibold">
               We&apos;d Love to Hear from You!
             </p>
-            <p className="mt-3 text-sm sm:text-base text-[#D6C7B6] max-w-lg leading-relaxed">
+            <p className="animate-hero-rise hero-delay-3 mt-3 text-sm sm:text-base text-[#D6C7B6] max-w-lg leading-relaxed">
               Have questions about home delivery, party orders, or our Ice Bar menu? Reach out to HB Fast Food &amp; Ice Bar in Faisalabad anytime.
             </p>
 
             {/* Map & Contact Info Card */}
-            <div className="mt-9 grid grid-cols-1 sm:grid-cols-12 gap-6 items-center rounded-3xl bg-[#18110B] border border-[#FFC107]/30 p-5 sm:p-6 shadow-xl">
+            <ScrollReveal variant="tilt-in">
+              <div className="mt-9 grid grid-cols-1 sm:grid-cols-12 gap-6 items-center rounded-3xl bg-[#18110B] border border-[#FFC107]/30 p-5 sm:p-6 shadow-xl hover:border-[#FFC107]/55 transition-colors">
               {/* Stylized Faisalabad Map */}
               <div className="sm:col-span-6 relative h-52 overflow-hidden rounded-2xl bg-[#EFE9DD] border border-[#D8CBB6]">
                 <svg viewBox="0 0 320 220" className="h-full w-full" aria-label="Map of HB Fast Food & Ice Bar in Faisalabad">
@@ -129,10 +133,11 @@ export function ContactPage({ messages, onSendMessage, onDeleteMessage }: Contac
                     <p className="text-xs font-bold text-white">{shopSettings.hoursSummary}</p>
                   </div>
                 </div>
+                </div>
               </div>
-            </div>
+            </ScrollReveal>
 
-            {/* Daily Delivery Routine Card matching user screenshot */}
+            {/* Daily Delivery Routine Card */}
             <div className="mt-6 overflow-hidden rounded-3xl bg-[#FAF5EE] text-[#1A120A] border border-[#E7DAC6] shadow-xl">
               <button
                 type="button"
@@ -237,7 +242,7 @@ export function ContactPage({ messages, onSendMessage, onDeleteMessage }: Contac
           </div>
 
           {/* Right column: Cream Form Card */}
-          <div className="lg:col-span-5">
+          <ScrollReveal variant="slide-right" className="lg:col-span-5">
             <div className="rounded-3xl bg-[#FAF5EE] text-[#1A120A] p-7 sm:p-9 shadow-2xl border border-[#E7DAC6]">
               <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-[#1A120A]">
                 Send Us a Message
@@ -304,14 +309,14 @@ export function ContactPage({ messages, onSendMessage, onDeleteMessage }: Contac
 
                 <button
                   type="submit"
-                  className="flex w-full items-center justify-center gap-2 rounded-full bg-[#FFC107] py-3.5 text-sm font-extrabold text-[#1A120A] hover:bg-[#F5B000] active:scale-[0.99] transition-all shadow-md cursor-pointer"
+                  className="btn-shimmer flex w-full items-center justify-center gap-2 rounded-full bg-[#FFC107] py-3.5 text-sm font-extrabold text-[#1A120A] hover:bg-[#F5B000] active:scale-[0.99] transition-all shadow-md cursor-pointer"
                 >
                   Send Message
                   <ArrowRight className="h-4 w-4" />
                 </button>
               </form>
             </div>
-          </div>
+          </ScrollReveal>
         </div>
       </section>
     </div>

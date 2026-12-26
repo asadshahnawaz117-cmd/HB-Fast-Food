@@ -36,19 +36,19 @@ export function ProductDetailModal({
       aria-label={item.name}
     >
       <div
-        className="fixed inset-0 bg-black/75 backdrop-blur-sm"
+        className="animate-backdrop-in fixed inset-0 bg-black/75 backdrop-blur-sm"
         onClick={onClose}
         aria-hidden="true"
       />
 
-      <div className="relative z-10 w-full max-w-2xl overflow-hidden rounded-3xl bg-[#FAF5EE] text-[#1A120A] shadow-2xl grid grid-cols-1 md:grid-cols-2">
-        <div className="relative h-64 md:h-auto bg-[#1A120A]">
+      <div className="animate-modal-pop relative z-10 w-full max-w-2xl overflow-hidden rounded-3xl bg-[#FAF5EE] text-[#1A120A] shadow-2xl grid grid-cols-1 md:grid-cols-2 border border-[#FFC107]/25">
+        <div className="group relative h-64 md:h-auto overflow-hidden bg-[#1A120A]">
           <SafeImage
             src={item.image}
             alt={item.name}
             objectPosition={item.imagePosition}
             filter={item.imageFilter}
-            className="h-full w-full object-cover"
+            className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
           />
           {item.badge && (
             <span className="absolute top-3 left-3 rounded-md bg-[#D62018] px-2.5 py-1 text-xs font-extrabold text-white shadow">
@@ -152,7 +152,7 @@ export function ProductDetailModal({
             <button
               type="button"
               onClick={handleAdd}
-              className="flex w-full items-center justify-center gap-2 rounded-full bg-[#FFC107] py-3 text-sm font-extrabold text-[#1A120A] hover:bg-[#F5B000] active:scale-[0.99] transition-all cursor-pointer"
+              className="btn-shimmer flex w-full items-center justify-center gap-2 rounded-full bg-[#FFC107] py-3 text-sm font-extrabold text-[#1A120A] hover:bg-[#F5B000] active:scale-[0.99] transition-all shadow cursor-pointer"
             >
               <ShoppingBag className="h-4 w-4" />
               Add {qty} to Cart

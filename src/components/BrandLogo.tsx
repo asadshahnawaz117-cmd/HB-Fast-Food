@@ -46,9 +46,9 @@ export function BrandLogo({
   const circleClass = size === 'sm' ? 'h-9 w-9' : 'h-9 w-9 sm:h-10 sm:w-10';
 
   return (
-    <div className={`inline-flex min-w-0 items-center gap-2 select-none ${className}`}>
+    <div className={`group inline-flex min-w-0 items-center gap-2 select-none ${className}`}>
       <div
-        className={`${circleClass} overflow-hidden rounded-full border border-[#FFC107]/85 bg-black shadow-[0_0_12px_rgba(255,193,7,0.38)] shrink-0`}
+        className={`${circleClass} overflow-hidden rounded-full border border-[#FFC107]/85 bg-black shadow-[0_0_12px_rgba(255,193,7,0.38)] group-hover:scale-105 group-hover:shadow-[0_0_20px_rgba(255,193,7,0.65)] transition-all duration-300 shrink-0`}
       >
         {imgFailed ? (
           <div className="flex h-full w-full items-center justify-center bg-[#1A120A] font-display italic text-xs font-extrabold text-[#FFC107]">

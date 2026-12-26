@@ -3,6 +3,8 @@ import { ArrowRight, Calendar, Clock, User, X } from 'lucide-react';
 import { ASSETS, BLOG_POSTS } from '../data/storeData';
 import type { BlogPost } from '../types';
 import { SafeImage } from '../components/SafeImage';
+import { ScrollReveal } from '../components/ScrollReveal';
+import { Ambient3DBackdrop } from '../components/Ambient3DBackdrop';
 
 const BLOG_CATEGORIES = ['All Posts', 'Food Tips', 'Recipes', 'Offers', 'Lifestyle'] as const;
 type BlogFilter = (typeof BLOG_CATEGORIES)[number];
@@ -25,15 +27,16 @@ export function BlogPage() {
             src={ASSETS.loadedFries}
             alt="Fresh dishes from the HB Fast Food & Ice Bar blog"
             objectPosition="72% 45%"
-            className="h-full w-full object-cover opacity-55"
+            className="h-full w-full object-cover animate-hero-zoom opacity-55"
           />
           <div className="hero-vignette absolute inset-0" />
         </div>
+        <Ambient3DBackdrop />
         <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
-          <h1 className="font-display italic text-5xl sm:text-6xl font-extrabold text-[#FFC107]">
+          <h1 className="animate-hero-rise hero-delay-1 font-display italic text-5xl sm:text-6xl font-extrabold text-gold-shimmer">
             Our Blog
           </h1>
-          <p className="mt-2 text-base font-semibold text-[#FAF5EE] tracking-wide">
+          <p className="animate-hero-rise hero-delay-2 mt-2 text-base font-semibold text-[#FAF5EE] tracking-wide">
             Food · Tips · Lifestyle
           </p>
         </div>
@@ -53,44 +56,50 @@ export function BlogPage() {
               </span>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-              {visiblePosts.map((post) => (
-                <article
-                  key={post.id}
-                  onClick={() => setSelectedPost(post)}
-                  className="group flex flex-col overflow-hidden rounded-2xl bg-[#FAF5EE] text-[#1A120A] shadow-lg hover:-translate-y-1 transition-all duration-200 cursor-pointer"
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 items-stretch">
+              {visiblePosts.map((post, idx) => (
+                <ScrollReveal
+                  key={`${activeCategory}-${post.id}`}
+                  variant="scale-pop"
+                  delayMs={Math.min(idx * 55, 300)}
+                  className="h-full"
                 >
-                  <div className="relative h-44 overflow-hidden bg-[#1A120A]">
-                    <SafeImage
-                      src={post.image}
-                      alt={post.title}
-                      objectPosition={post.imagePosition}
-                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                    />
-                  </div>
-                  <div className="flex flex-1 flex-col p-4">
-                    <div className="flex items-center gap-2 text-[11px] font-semibold text-[#8A7764]">
-                      <span className="text-[#C27803]">{post.category}</span>
-                      <span aria-hidden="true">·</span>
-                      <span>{post.readTime}</span>
+                  <article
+                    onClick={() => setSelectedPost(post)}
+                    className="card-animated-border group flex h-full flex-col overflow-hidden rounded-2xl bg-[#FAF5EE] text-[#1A120A] shadow-lg hover:-translate-y-1.5 transition-all duration-300 cursor-pointer"
+                  >
+                    <div className="relative h-44 overflow-hidden bg-[#1A120A]">
+                      <SafeImage
+                        src={post.image}
+                        alt={post.title}
+                        objectPosition={post.imagePosition}
+                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
+                      />
                     </div>
+                    <div className="flex flex-1 flex-col p-4">
+                      <div className="flex items-center gap-2 text-[11px] font-semibold text-[#8A7764]">
+                        <span className="text-[#C27803]">{post.category}</span>
+                        <span aria-hidden="true">·</span>
+                        <span>{post.readTime}</span>
+                      </div>
 
-                    <h3 className="mt-1.5 text-base font-extrabold leading-snug text-[#1A120A] group-hover:text-[#B45309] transition-colors">
-                      {post.title}
-                    </h3>
-                    <p className="mt-2 text-xs text-[#6B5C4D] line-clamp-2 leading-relaxed">
-                      {post.excerpt}
-                    </p>
+                      <h3 className="mt-1.5 text-base font-extrabold leading-snug text-[#1A120A] group-hover:text-[#B45309] transition-colors">
+                        {post.title}
+                      </h3>
+                      <p className="mt-2 text-xs text-[#6B5C4D] line-clamp-2 leading-relaxed">
+                        {post.excerpt}
+                      </p>
 
-                    <div className="mt-auto pt-4 flex items-center justify-between text-xs text-[#6B5C4D] border-t border-[#E9DCC8]">
-                      <span>{post.date}</span>
-                      <span className="inline-flex items-center gap-1 font-bold text-[#1A120A] group-hover:text-[#C27803]">
-                        Read
-                        <ArrowRight className="h-3.5 w-3.5" />
-                      </span>
+                      <div className="mt-auto pt-4 flex items-center justify-between text-xs text-[#6B5C4D] border-t border-[#E9DCC8]">
+                        <span>{post.date}</span>
+                        <span className="inline-flex items-center gap-1 font-bold text-[#1A120A] group-hover:text-[#C27803]">
+                          Read
+                          <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                        </span>
+                      </div>
                     </div>
-                  </div>
-                </article>
+                  </article>
+                </ScrollReveal>
               ))}
             </div>
           </div>
@@ -138,11 +147,11 @@ export function BlogPage() {
           aria-label={selectedPost.title}
         >
           <div
-            className="fixed inset-0 bg-black/75 backdrop-blur-sm"
+            className="animate-backdrop-in fixed inset-0 bg-black/75 backdrop-blur-sm"
             onClick={() => setSelectedPost(null)}
             aria-hidden="true"
           />
-          <article className="relative z-10 max-h-[88vh] w-full max-w-2xl overflow-y-auto rounded-3xl bg-[#FAF5EE] text-[#1A120A] shadow-2xl">
+          <article className="animate-modal-pop relative z-10 max-h-[88vh] w-full max-w-2xl overflow-y-auto rounded-3xl bg-[#FAF5EE] text-[#1A120A] shadow-2xl border border-[#FFC107]/25">
             <div className="relative h-64 w-full bg-[#1A120A]">
               <SafeImage
                 src={selectedPost.image}

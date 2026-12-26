@@ -315,7 +315,7 @@ export function Header({
                   className={`px-1.5 xl:px-2.5 py-1.5 rounded-full text-[11.5px] xl:text-[13px] font-semibold whitespace-nowrap shrink-0 transition-all duration-200 cursor-pointer ${
                     active
                       ? 'bg-[#FFC107] text-[#1A120A] shadow-[0_0_16px_rgba(255,193,7,0.35)]'
-                      : 'text-[#F5EDE2]/85 hover:text-[#FFC107] hover:-translate-y-0.5'
+                      : 'nav-link-glide text-[#F5EDE2]/85 hover:text-[#FFC107]'
                   }`}
                 >
                   {link.label}
@@ -371,7 +371,10 @@ export function Header({
             >
               <ShoppingCart className="h-4 w-4" />
               {cartCount > 0 && (
-                <span className="absolute -top-1.5 -right-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#D62018] px-1 text-[10px] font-bold text-white tabular-nums shadow">
+                <span
+                  key={cartCount}
+                  className="animate-badge-pop absolute -top-1.5 -right-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#D62018] px-1 text-[10px] font-bold text-white tabular-nums shadow"
+                >
                   {cartCount}
                 </span>
               )}
@@ -565,7 +568,7 @@ export function Header({
 
         {/* Mobile slide-down drawer */}
         {mobileOpen && (
-          <div className="lg:hidden border-t border-[#FFC107]/20 bg-[#120C07] px-4 pb-5 pt-4 shadow-2xl">
+          <div className="animate-page-enter lg:hidden border-t border-[#FFC107]/20 bg-[#120C07] px-4 pb-5 pt-4 shadow-2xl">
             <nav className="grid grid-cols-2 gap-2" aria-label="Mobile navigation">
               {NAV_LINKS.map((link) => {
                 const active = currentPage === link.id;

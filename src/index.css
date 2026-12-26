@@ -722,6 +722,141 @@ html[data-theme="dark"] .hover\:bg-\[\#FAF5EE\]:hover {
   }
 }
 
+/* === 14. Drawer, Modal, Badge, & Micro-Interaction Motion === */
+@keyframes backdropFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.animate-backdrop-in {
+  animation: backdropFadeIn 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes drawerSlideIn {
+  from {
+    opacity: 0.4;
+    transform: translate3d(100%, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-drawer-in {
+  animation: drawerSlideIn 360ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes modalSpringPop {
+  from {
+    opacity: 0;
+    transform: perspective(900px) scale(0.92) translateY(18px);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: perspective(900px) scale(1) translateY(0);
+    filter: blur(0);
+  }
+}
+
+.animate-modal-pop {
+  animation: modalSpringPop 380ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes badgePop {
+  0% { transform: scale(0.6); }
+  55% { transform: scale(1.28); }
+  100% { transform: scale(1); }
+}
+
+.animate-badge-pop {
+  animation: badgePop 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes pulseRingGlow {
+  0% {
+    transform: scale(0.94);
+    box-shadow: 0 0 0 0 rgba(255, 193, 7, 0.45);
+  }
+  70% {
+    transform: scale(1);
+    box-shadow: 0 0 0 10px rgba(255, 193, 7, 0);
+  }
+  100% {
+    transform: scale(0.94);
+    box-shadow: 0 0 0 0 rgba(255, 193, 7, 0);
+  }
+}
+
+.animate-pulse-ring {
+  animation: pulseRingGlow 2.4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+.nav-link-glide {
+  position: relative;
+}
+
+.nav-link-glide::after {
+  content: "";
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  bottom: 2px;
+  height: 2px;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #FFC107, #FFE082);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.nav-link-glide:hover::after {
+  transform: scaleX(1);
+}
+
+/* === Full-Screen Logo + Fountain Pen Intro === */
+.font-calligraphy {
+  font-family: "Great Vibes", "Fraunces", Georgia, cursive;
+}
+
+@keyframes introLogoZoom {
+  0% {
+    opacity: 0;
+    transform: scale(0.76) translateY(14px);
+    filter: blur(8px);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.03) translateY(0);
+    filter: blur(0);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+    filter: blur(0);
+  }
+}
+
+.animate-intro-logo {
+  animation: introLogoZoom 950ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes introFloatMote {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.35;
+  }
+  50% {
+    transform: translate3d(6px, -16px, 0) scale(1.25);
+    opacity: 0.75;
+  }
+}
+
+.animate-intro-mote {
+  animation: introFloatMote 4.6s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

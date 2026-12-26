@@ -4,6 +4,7 @@ import type { PageRoute } from '../types';
 import { useStore } from '../context/StoreContext';
 import { BrandLogo } from './BrandLogo';
 import { InstallAppButton } from './InstallAppButton';
+import { ScrollReveal } from './ScrollReveal';
 import { speakSignInInstructions } from '../utils/voiceSearch';
 
 interface FooterProps {
@@ -25,7 +26,8 @@ export function Footer({ onNavigate }: FooterProps) {
   return (
     <footer className="bg-[#0C0805] text-[#F5EDE2] border-t border-[#FFC107]/20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-14">
-        <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-4">
+        <ScrollReveal variant="rise">
+          <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-4">
           {/* Brand column */}
           <div>
             <button
@@ -65,7 +67,7 @@ export function Footer({ onNavigate }: FooterProps) {
                   <button
                     type="button"
                     onClick={() => onNavigate(route)}
-                    className="hover:text-[#FFC107] transition-colors cursor-pointer"
+                    className="inline-flex items-center hover:text-[#FFC107] hover:translate-x-1 transition-all duration-200 cursor-pointer"
                   >
                     {label}
                   </button>
@@ -96,7 +98,7 @@ export function Footer({ onNavigate }: FooterProps) {
                       if (route === 'login') speakSignInInstructions();
                       onNavigate(route);
                     }}
-                    className="hover:text-[#FFC107] transition-colors cursor-pointer"
+                    className="inline-flex items-center hover:text-[#FFC107] hover:translate-x-1 transition-all duration-200 cursor-pointer"
                   >
                     {label}
                   </button>
@@ -146,7 +148,7 @@ export function Footer({ onNavigate }: FooterProps) {
                 <button
                   type="submit"
                   aria-label="Subscribe"
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#FFC107] text-[#1A120A] hover:bg-[#F5B000] transition-colors cursor-pointer"
+                  className="btn-shimmer flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#FFC107] text-[#1A120A] hover:bg-[#F5B000] hover:scale-105 transition-all cursor-pointer"
                 >
                   <ArrowRight className="h-4 w-4" />
                 </button>
@@ -158,7 +160,8 @@ export function Footer({ onNavigate }: FooterProps) {
               <p>{shopSettings.hoursSummary}</p>
             </div>
           </div>
-        </div>
+          </div>
+        </ScrollReveal>
 
         <div className="mt-12 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#A89682]">
           <p>© {new Date().getFullYear()} HB Fast Food &amp; Ice Bar. All rights reserved.</p>

@@ -75,12 +75,12 @@ export function CartDrawer({
   return (
     <div className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-label="Shopping cart">
       <div
-        className="fixed inset-0 bg-black/65 backdrop-blur-[2px]"
+        className="animate-backdrop-in fixed inset-0 bg-black/65 backdrop-blur-[2px]"
         onClick={onClose}
         aria-hidden="true"
       />
 
-      <aside className="relative z-10 flex h-full w-full max-w-md flex-col bg-[#FAF5EE] text-[#1A120A] shadow-2xl">
+      <aside className="animate-drawer-in relative z-10 flex h-full w-full max-w-md flex-col bg-[#FAF5EE] text-[#1A120A] shadow-2xl">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-[#E5D7C2] bg-[#120C07] px-5 py-4 text-[#FAF5EE]">
           <div className="flex items-center gap-2.5">
@@ -128,7 +128,7 @@ export function CartDrawer({
               {cart.map(({ item, quantity }) => (
                 <li
                   key={item.id}
-                  className="flex gap-3 rounded-xl border border-[#E7DAC6] bg-white p-3"
+                  className="flex gap-3 rounded-xl border border-[#E7DAC6] bg-white p-3 hover:border-[#FFC107]/60 hover:shadow-sm transition-all duration-200"
                 >
                   <div className="h-20 w-20 shrink-0 overflow-hidden rounded-lg bg-[#1A120A]">
                     <SafeImage
@@ -250,7 +250,7 @@ export function CartDrawer({
                 onClose();
                 onNavigate('order');
               }}
-              className="flex w-full items-center justify-center gap-2 rounded-full bg-[#FFC107] py-3 text-sm font-extrabold text-[#1A120A] hover:bg-[#F5B000] active:scale-[0.99] transition-all shadow cursor-pointer"
+              className="btn-shimmer flex w-full items-center justify-center gap-2 rounded-full bg-[#FFC107] py-3 text-sm font-extrabold text-[#1A120A] hover:bg-[#F5B000] active:scale-[0.99] transition-all shadow cursor-pointer"
             >
               Proceed to Checkout
               <ArrowRight className="h-4 w-4" />

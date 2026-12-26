@@ -8,7 +8,8 @@ export type PageRoute =
   | 'contact'
   | 'order'
   | 'login'
-  | 'customer';
+  | 'customer'
+  | 'backand';
 
 export type MenuCategory =
   | 'All Items'

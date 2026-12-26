@@ -40,6 +40,7 @@ import { buildFullSupabaseSql } from '../services/supabaseStore';
 import { SafeImage } from '../components/SafeImage';
 
 interface CustomerPageProps {
+  mode?: 'customer' | 'backend';
   customers: CustomerSignInRecord[];
   visits: SiteVisitRecord[];
   orders: OrderRecord[];
@@ -97,6 +98,7 @@ const EMPTY_FORM: {
 };
 
 export function CustomerPage({
+  mode = 'customer',
   customers,
   visits,
   orders,
@@ -115,6 +117,7 @@ export function CustomerPage({
   onShowToast,
   onLock,
 }: CustomerPageProps) {
+  const isBackend = mode === 'backend';
   const {
     menuItems,
     shopSettings,
@@ -125,8 +128,20 @@ export function CustomerPage({
     updateShopSettings,
   } = useStore();
 
-  const [activeTab, setActiveTab] = useState<ActiveTab>('messages');
+  const [activeTab, setActiveTab] = useState<ActiveTab>(isBackend ? 'messages' : 'signins');
   const [search, setSearch] = useState('');
+
+  useEffect(() => {
+    setActiveTab((prev) => {
+      if (!isBackend && prev !== 'signins' && prev !== 'visits') {
+        return 'signins';
+      }
+      if (isBackend && prev === 'signins') {
+        return 'messages';
+      }
+      return prev;
+    });
+  }, [isBackend]);
   const [confirmClear, setConfirmClear] = useState(false);
   const [copiedSql, setCopiedSql] = useState(false);
   const [seedingMenu, setSeedingMenu] = useState(false);
@@ -326,14 +341,19 @@ export function CustomerPage({
     );
   };
 
-  const TABS: { id: ActiveTab; label: string; icon: typeof Users }[] = [
-    { id: 'messages', label: `Messages (${messages.length})`, icon: MessageSquare },
-    { id: 'orders', label: `Orders (${orders.length})`, icon: ShoppingBag },
-    { id: 'signins', label: `Sign-Ins (${customers.length})`, icon: UserCheck },
-    { id: 'visits', label: `Visits (${visits.length})`, icon: Eye },
-    { id: 'menu', label: `Manage Menu (${menuItems.length})`, icon: Utensils },
-    { id: 'shop', label: 'Shop Info', icon: Settings },
-  ];
+  const TABS: { id: ActiveTab; label: string; icon: typeof Users }[] = isBackend
+    ? [
+        { id: 'messages', label: `Messages (${messages.length})`, icon: MessageSquare },
+        { id: 'orders', label: `Orders (${orders.length})`, icon: ShoppingBag },
+        { id: 'signins', label: `Sign-Ins (${customers.length})`, icon: UserCheck },
+        { id: 'visits', label: `Visits (${visits.length})`, icon: Eye },
+        { id: 'menu', label: `Manage Menu (${menuItems.length})`, icon: Utensils },
+        { id: 'shop', label: 'Shop Info', icon: Settings },
+      ]
+    : [
+        { id: 'signins', label: `Sign-Ins (${customers.length})`, icon: UserCheck },
+        { id: 'visits', label: `Visits (${visits.length})`, icon: Eye },
+      ];
 
   return (
     <div className="bg-[#FAF5EE] min-h-[78vh]">
@@ -343,13 +363,17 @@ export function CustomerPage({
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-[#FFC107]">
-                HB Fast Food &amp; Ice Bar · Supabase Backend
+                {isBackend
+                  ? 'HB Fast Food & Ice Bar · Supabase Backend'
+                  : 'HB Fast Food & Ice Bar · Customer Activity'}
               </p>
               <h1 className="mt-1 font-display italic text-4xl sm:text-5xl font-extrabold text-white">
-                Customer &amp; Backend
+                {isBackend ? 'Backend Control' : 'Customer Activity'}
               </h1>
               <p className="mt-2 max-w-2xl text-sm text-[#D6C7B6]">
-                Aap ke saare Supabase Messages, Orders, Sign-Ins, Website Visits, Menu items, aur Shop Info yahan live connected hain — kuch bhi edit ya delete karein ge to sab emails aur phones par foran update hoga.
+                {isBackend
+                  ? 'Aap ke saare Supabase Messages, Orders, Sign-Ins, Website Visits, Menu items, aur Shop Info yahan live connected hain — kuch bhi edit ya delete karein ge to sab emails aur phones par foran update hoga.'
+                  : 'Yahan aap live Website Sign-Ins aur Customer Visits dekh sakte hain.'}
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
@@ -387,7 +411,7 @@ export function CustomerPage({
 
       <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-7">
         {/* 1-Time Supabase SQL Setup Callout */}
-        {cloudNeedsSql && (
+        {isBackend && cloudNeedsSql && (
           <div className="rounded-3xl border border-[#FFC107]/50 bg-[#140E09] p-5 sm:p-6 text-[#FAF5EE] shadow-sm">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="flex items-start gap-3">
@@ -417,38 +441,54 @@ export function CustomerPage({
         )}
 
         {/* KPI Summary Cards */}
-        <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
-          <button
-            type="button"
-            onClick={() => setActiveTab('messages')}
-            className="rounded-2xl bg-white border border-[#E7DAC6] p-4 sm:p-5 text-left shadow-sm hover:border-[#FFC107] transition-colors cursor-pointer"
-          >
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-[#6B5C4D]">Messages</span>
-              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#EDE9FE] text-[#6D28D9]">
-                <MessageSquare className="h-4 w-4" />
-              </span>
-            </div>
-            <p className="mt-2 text-2xl sm:text-3xl font-extrabold text-[#1A120A] tabular-nums">
-              {messages.length}
-            </p>
-          </button>
+        <div className={`grid grid-cols-2 ${isBackend ? 'lg:grid-cols-5' : 'lg:grid-cols-4'} gap-3 sm:gap-4`}>
+          {isBackend && (
+            <button
+              type="button"
+              onClick={() => setActiveTab('messages')}
+              className="rounded-2xl bg-white border border-[#E7DAC6] p-4 sm:p-5 text-left shadow-sm hover:border-[#FFC107] transition-colors cursor-pointer"
+            >
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold text-[#6B5C4D]">Messages</span>
+                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#EDE9FE] text-[#6D28D9]">
+                  <MessageSquare className="h-4 w-4" />
+                </span>
+              </div>
+              <p className="mt-2 text-2xl sm:text-3xl font-extrabold text-[#1A120A] tabular-nums">
+                {messages.length}
+              </p>
+            </button>
+          )}
 
-          <button
-            type="button"
-            onClick={() => setActiveTab('orders')}
-            className="rounded-2xl bg-white border border-[#E7DAC6] p-4 sm:p-5 text-left shadow-sm hover:border-[#FFC107] transition-colors cursor-pointer"
-          >
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-[#6B5C4D]">Orders</span>
-              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#FEE2E2] text-[#D62018]">
-                <ShoppingBag className="h-4 w-4" />
-              </span>
+          {isBackend ? (
+            <button
+              type="button"
+              onClick={() => setActiveTab('orders')}
+              className="rounded-2xl bg-white border border-[#E7DAC6] p-4 sm:p-5 text-left shadow-sm hover:border-[#FFC107] transition-colors cursor-pointer"
+            >
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold text-[#6B5C4D]">Orders</span>
+                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#FEE2E2] text-[#D62018]">
+                  <ShoppingBag className="h-4 w-4" />
+                </span>
+              </div>
+              <p className="mt-2 text-2xl sm:text-3xl font-extrabold text-[#1A120A] tabular-nums">
+                {ordersCount}
+              </p>
+            </button>
+          ) : (
+            <div className="rounded-2xl bg-white border border-[#E7DAC6] p-4 sm:p-5 shadow-sm">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold text-[#6B5C4D]">Orders</span>
+                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#FEE2E2] text-[#D62018]">
+                  <ShoppingBag className="h-4 w-4" />
+                </span>
+              </div>
+              <p className="mt-2 text-2xl sm:text-3xl font-extrabold text-[#1A120A] tabular-nums">
+                {ordersCount}
+              </p>
             </div>
-            <p className="mt-2 text-2xl sm:text-3xl font-extrabold text-[#1A120A] tabular-nums">
-              {ordersCount}
-            </p>
-          </button>
+          )}
 
           <button
             type="button"
@@ -580,6 +620,7 @@ export function CustomerPage({
                   </button>
                 </div>
               ) : (
+                isBackend &&
                 activeTab !== 'messages' &&
                 (activeTab === 'signins' ? customers.length > 0 : visits.length > 0) &&
                 (confirmClear ? (
@@ -614,7 +655,7 @@ export function CustomerPage({
           )}
 
           {/* TAB 0: Contact Messages (live from Supabase contact_messages) */}
-          {activeTab === 'messages' &&
+          {isBackend && activeTab === 'messages' &&
             (filteredMessages.length === 0 ? (
               <div className="rounded-2xl bg-[#FAF5EE] border border-dashed border-[#DFD2BD] py-12 px-4 text-center">
                 <MessageSquare className="mx-auto h-9 w-9 text-[#C27803]/70 mb-2" />
@@ -689,7 +730,7 @@ export function CustomerPage({
                       <th className="py-3 pr-4">Email Address</th>
                       <th className="py-3 pr-4">Device</th>
                       <th className="py-3 pr-4">Signed In Time</th>
-                      <th className="py-3 text-right">Action</th>
+                      {isBackend && <th className="py-3 text-right">Action</th>}
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#F0E8DC]">
@@ -725,16 +766,18 @@ export function CustomerPage({
                             {c.signedInAt}
                           </span>
                         </td>
-                        <td className="py-3.5 text-right">
-                          <button
-                            type="button"
-                            onClick={() => onDeleteSignIn(c.id)}
-                            aria-label={`Delete sign-in ${c.name}`}
-                            className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white border border-[#DFD2BD] text-[#6B5C4D] hover:border-[#D62018] hover:text-[#D62018] transition-colors cursor-pointer"
-                          >
-                            <Trash2 className="h-3.5 w-3.5" />
-                          </button>
-                        </td>
+                        {isBackend && (
+                          <td className="py-3.5 text-right">
+                            <button
+                              type="button"
+                              onClick={() => onDeleteSignIn(c.id)}
+                              aria-label={`Delete sign-in ${c.name}`}
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white border border-[#DFD2BD] text-[#6B5C4D] hover:border-[#D62018] hover:text-[#D62018] transition-colors cursor-pointer"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
+                          </td>
+                        )}
                       </tr>
                     ))}
                   </tbody>
@@ -780,7 +823,7 @@ export function CustomerPage({
             ))}
 
           {/* TAB 3: Orders Manager (Live Status Sync + Delete) */}
-          {activeTab === 'orders' &&
+          {isBackend && activeTab === 'orders' &&
             (orders.length === 0 ? (
               <div className="rounded-2xl bg-[#FAF5EE] border border-dashed border-[#DFD2BD] py-12 px-4 text-center">
                 <ShoppingBag className="mx-auto h-9 w-9 text-[#C27803]/70 mb-2" />
@@ -845,7 +888,7 @@ export function CustomerPage({
             ))}
 
           {/* TAB 4: Live Menu & Prices Editor */}
-          {activeTab === 'menu' && (
+          {isBackend && activeTab === 'menu' && (
             <div className="space-y-4">
               {editingItem && (
                 <form
@@ -1043,7 +1086,7 @@ export function CustomerPage({
           )}
 
           {/* TAB 5: Live Shop Info & Announcement Banner */}
-          {activeTab === 'shop' && (
+          {isBackend && activeTab === 'shop' && (
             <form onSubmit={handleSaveShopSettings} className="max-w-2xl space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <label className="block">

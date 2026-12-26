@@ -115,86 +115,91 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
       {/* Why Choose HB Fast Food & Ice Bar? + Real Storefront Photo */}
       <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-14 sm:py-16">
         <div className="grid grid-cols-1 lg:grid-cols-2 items-stretch gap-8">
-          <div className="flex flex-col justify-center rounded-3xl bg-white border border-[#E7DAC6] p-7 sm:p-10 shadow-sm">
-            <h2 className="font-display text-3xl sm:text-4xl font-extrabold text-[#1A120A]">
-              Why Choose HB Fast Food & Ice Bar?
-            </h2>
-            <p className="mt-3 text-sm sm:text-base text-[#6B5C4D] leading-relaxed">
-              Known locally as <strong>HB Fast Food &amp; Ice Bar</strong> in Faisalabad, our shop is built on honest portions, live charcoal aroma, freshly blended shakes, and fast doorstep delivery.
-            </p>
+          <ScrollReveal variant="slide-left" className="h-full">
+            <div className="flex h-full flex-col justify-center rounded-3xl bg-white border border-[#E7DAC6] p-7 sm:p-10 shadow-sm">
+              <h2 className="font-display text-3xl sm:text-4xl font-extrabold text-[#1A120A]">
+                Why Choose HB Fast Food &amp; Ice Bar?
+              </h2>
+              <p className="mt-3 text-sm sm:text-base text-[#6B5C4D] leading-relaxed">
+                Known locally as <strong>HB Fast Food &amp; Ice Bar</strong> in Faisalabad, our shop is built on honest portions, live charcoal aroma, freshly blended shakes, and fast doorstep delivery.
+              </p>
 
-            <ul className="mt-6 space-y-3.5">
-              {WHY_CHOOSE_POINTS.map((point) => (
-                <li key={point} className="flex items-start gap-3">
-                  <CheckCircle2 className="h-5 w-5 text-[#E89611] shrink-0 mt-0.5" />
-                  <span className="text-sm sm:text-[15px] font-semibold text-[#1A120A]">
-                    {point}
-                  </span>
-                </li>
-              ))}
-            </ul>
+              <ul className="mt-6 space-y-3.5">
+                {WHY_CHOOSE_POINTS.map((point) => (
+                  <li key={point} className="flex items-start gap-3">
+                    <CheckCircle2 className="h-5 w-5 text-[#E89611] shrink-0 mt-0.5" />
+                    <span className="text-sm sm:text-[15px] font-semibold text-[#1A120A]">
+                      {point}
+                    </span>
+                  </li>
+                ))}
+              </ul>
 
-            <div className="mt-8 grid grid-cols-3 gap-4 border-t border-[#EFE5D5] pt-6">
-              <div>
-                <p className="font-display text-2xl sm:text-3xl font-extrabold text-[#1A120A] tabular-nums">
-                  4.9/5
-                </p>
-                <p className="text-xs text-[#6B5C4D]">Guest Rating</p>
-              </div>
-              <div>
-                <p className="font-display text-2xl sm:text-3xl font-extrabold text-[#1A120A] tabular-nums">
-                  Free
-                </p>
-                <p className="text-xs text-[#6B5C4D]">Home Delivery</p>
-              </div>
-              <div>
-                <p className="font-display text-2xl sm:text-3xl font-extrabold text-[#1A120A] tabular-nums">
-                  Daily
-                </p>
-                <p className="text-xs text-[#6B5C4D]">Fresh Grill &amp; Bar</p>
+              <div className="mt-8 grid grid-cols-3 gap-4 border-t border-[#EFE5D5] pt-6">
+                <div>
+                  <p className="font-display text-2xl sm:text-3xl font-extrabold text-[#1A120A] tabular-nums">
+                    4.9/5
+                  </p>
+                  <p className="text-xs text-[#6B5C4D]">Guest Rating</p>
+                </div>
+                <div>
+                  <p className="font-display text-2xl sm:text-3xl font-extrabold text-[#1A120A] tabular-nums">
+                    Free
+                  </p>
+                  <p className="text-xs text-[#6B5C4D]">Home Delivery</p>
+                </div>
+                <div>
+                  <p className="font-display text-2xl sm:text-3xl font-extrabold text-[#1A120A] tabular-nums">
+                    Daily
+                  </p>
+                  <p className="text-xs text-[#6B5C4D]">Fresh Grill &amp; Bar</p>
+                </div>
               </div>
             </div>
-          </div>
+          </ScrollReveal>
 
-          <div className="relative min-h-[340px] lg:min-h-full overflow-hidden rounded-3xl bg-[#140E09] shadow-lg">
-            <SafeImage
-              src={ASSETS.shopFront}
-              alt="HB Fast Food & Ice Bar storefront in Faisalabad"
-              objectPosition="50% 42%"
-              className="h-full w-full object-cover"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
-            <div className="absolute bottom-6 left-6 right-6 text-white">
-              <p className="font-display italic text-2xl font-bold text-[#FFC107]">
-                Visit Our Faisalabad Shop
-              </p>
-              <p className="mt-1 text-sm text-[#FAF5EE]/90">
-                HB Fast Food &amp; Ice Bar · Open Mon–Sat 2–11:30 PM &amp; Sun 3–11:30 PM for burgers, shawarma, BBQ, chaat, and fresh milkshakes.
-              </p>
+          <ScrollReveal variant="slide-right" className="h-full">
+            <div className="group relative h-full min-h-[340px] lg:min-h-full overflow-hidden rounded-3xl bg-[#140E09] shadow-lg">
+              <SafeImage
+                src={ASSETS.shopFront}
+                alt="HB Fast Food & Ice Bar storefront in Faisalabad"
+                objectPosition="50% 42%"
+                className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
+              <div className="absolute bottom-6 left-6 right-6 text-white">
+                <p className="font-display italic text-2xl font-bold text-[#FFC107]">
+                  Visit Our Faisalabad Shop
+                </p>
+                <p className="mt-1 text-sm text-[#FAF5EE]/90">
+                  HB Fast Food &amp; Ice Bar · Open Mon–Sat 2–11:30 PM &amp; Sun 3–11:30 PM for burgers, shawarma, BBQ, chaat, and fresh milkshakes.
+                </p>
+              </div>
             </div>
-          </div>
+          </ScrollReveal>
         </div>
 
         {/* Real Shop Photo Gallery */}
         <div className="mt-12">
-          <h3 className="font-display text-2xl font-extrabold text-[#1A120A] mb-5">
-            Inside HB Fast Food &amp; Ice Bar
-          </h3>
+          <ScrollReveal variant="blur-in">
+            <h3 className="font-display text-2xl font-extrabold text-[#1A120A] mb-5">
+              Inside HB Fast Food &amp; Ice Bar
+            </h3>
+          </ScrollReveal>
           <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-            {SHOP_GALLERY.map((photo) => (
-              <div
-                key={photo.label}
-                className="group relative aspect-[4/3] overflow-hidden rounded-2xl border border-[#E7DAC6] bg-[#1A120A] shadow-sm"
-              >
-                <SafeImage
-                  src={photo.src}
-                  alt={photo.alt}
-                  className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                />
-                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent px-4 pb-3 pt-8">
-                  <p className="text-sm font-bold text-white">{photo.label}</p>
+            {SHOP_GALLERY.map((photo, idx) => (
+              <ScrollReveal key={photo.label} variant="scale-pop" delayMs={idx * 60}>
+                <div className="card-animated-border group relative aspect-[4/3] overflow-hidden rounded-2xl border border-[#E7DAC6] bg-[#1A120A] shadow-sm hover:-translate-y-1 transition-all duration-300">
+                  <SafeImage
+                    src={photo.src}
+                    alt={photo.alt}
+                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
+                  />
+                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent px-4 pb-3 pt-8">
+                    <p className="text-sm font-bold text-white">{photo.label}</p>
+                  </div>
                 </div>
-              </div>
+              </ScrollReveal>
             ))}
           </div>
         </div>
