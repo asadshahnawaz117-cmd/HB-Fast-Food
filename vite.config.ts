@@ -12,9 +12,10 @@ export default defineConfig(() => {
       tailwindcss(),
       VitePWA({
         registerType: 'autoUpdate',
+        useCredentials: true,
         includeAssets: ['favicon.ico', 'hb-chef-apple-180.png'],
         manifest: {
-          id: '/',
+          id: '/hb-fast-food-app',
           name: 'HB Fast Food & Ice Bar',
           short_name: 'HB Fast Food',
           description:
